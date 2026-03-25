@@ -1,47 +1,21 @@
-import { getLessonsByCourse } from '@iiskills/content';
-import Link from 'next/link';
+import { TriLevelLandingPage } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-geography';
-
-/**
- * Geography home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Geography</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
-
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
-              >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <TriLevelLandingPage
+      appId="learn-geography"
+      appName="Discover Our World 🌍"
+      headline="Explore the Earth and Its People"
+      subheadline="From mountain ranges to monsoons, from cities to civilizations — understand the world we live in."
+      features={[
+        { emoji: '🏔️', title: 'Physical Geography', description: 'Understand landforms, rivers, glaciers, and the geological forces shaping our planet' },
+        { emoji: '🌆', title: 'Human Geography', description: 'Explore population, urbanization, cultural patterns, and human settlement across the world' },
+        { emoji: '🌿', title: 'Environmental Geography', description: 'Study ecosystems, biodiversity, environmental change, and sustainability challenges' },
+        { emoji: '🗺️', title: 'Map Skills & GIS', description: 'Master map reading, projections, coordinates, and modern geographic information systems' },
+        { emoji: '🌧️', title: 'Climate & Weather', description: 'Understand atmospheric systems, climate zones, monsoons, and global weather patterns' },
+        { emoji: '🌐', title: 'Geopolitics', description: 'Analyse political boundaries, international relations, and geographic influences on world affairs' },
+      ]}
+      isFree={true}
+    />
   );
 }

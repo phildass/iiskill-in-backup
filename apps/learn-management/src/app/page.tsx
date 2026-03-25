@@ -1,47 +1,21 @@
-import { getLessonsByCourse } from '@iiskills/content';
-import Link from 'next/link';
+import { TriLevelLandingPage } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-management';
-
-/**
- * Business Management home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Business Management</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
-
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
-              >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <TriLevelLandingPage
+      appId="learn-management"
+      appName="Lead, Manage & Succeed 💼"
+      headline="Become the Leader Every Team Needs"
+      subheadline="From leadership fundamentals to advanced strategy — build the management skills that drive real business results."
+      features={[
+        { emoji: '👑', title: 'Leadership & Influence', description: 'Develop authentic leadership style, motivate teams, and influence outcomes across your organisation' },
+        { emoji: '⚙️', title: 'Operations Management', description: 'Optimise processes, manage supply chains, and drive operational excellence in any industry' },
+        { emoji: '💰', title: 'Finance for Managers', description: 'Read financial statements, manage budgets, and make data-driven business decisions' },
+        { emoji: '🗺️', title: 'Business Strategy', description: 'Create competitive strategies, analyse markets, and build sustainable business models' },
+        { emoji: '👥', title: 'HR & People Management', description: 'Master recruitment, performance management, team development, and organisational culture' },
+        { emoji: '🏢', title: 'Organisational Behaviour', description: 'Understand group dynamics, change management, and how organisations function at every level' },
+      ]}
+      isFree={false}
+    />
   );
 }

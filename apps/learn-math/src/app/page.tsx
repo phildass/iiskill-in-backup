@@ -1,47 +1,21 @@
-import { getLessonsByCourse } from '@iiskills/content';
-import Link from 'next/link';
+import { TriLevelLandingPage } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-math';
-
-/**
- * Mathematics home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Mathematics</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
-
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
-              >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <TriLevelLandingPage
+      appId="learn-math"
+      appName="Master the Language of Mathematics 📐"
+      headline="Unlock the Language of Logic"
+      subheadline="Master mathematics from foundational arithmetic to advanced calculus. The Architect's Path awaits."
+      features={[
+        { emoji: '🔢', title: 'Core Algebra & Geometry', description: 'Master essential algebra, geometric principles, and trigonometry with visual learning tools and interactive exercises' },
+        { emoji: '📐', title: 'Problem Solving Mastery', description: 'Develop analytical thinking, logical reasoning, and strategic problem-solving techniques applicable beyond mathematics' },
+        { emoji: '∞', title: 'Calculus & Analysis', description: 'Explore limits, derivatives, integrals, and the foundations of mathematical analysis and change' },
+        { emoji: '📊', title: 'Statistics & Probability', description: 'Learn data analysis, statistical inference, probability theory, and data-driven decision making' },
+        { emoji: '🎲', title: 'Discrete Mathematics', description: 'Study logic, set theory, combinatorics, and the mathematical foundations of computer science' },
+        { emoji: '🧮', title: 'Applied Mathematics', description: 'Connect mathematical concepts to real-world scenarios in engineering, finance, science, and technology' },
+      ]}
+      isFree={true}
+    />
   );
 }

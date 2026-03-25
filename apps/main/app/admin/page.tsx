@@ -1,0 +1,322 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { useUser } from '@iiskills/hooks';
+
+const ALL_SITES = [
+  { name: 'Learn Physics', subdomain: 'learn-physics.iiskills.in', slug: 'learn-physics' },
+  { name: 'Learn Math', subdomain: 'learn-math.iiskills.in', slug: 'learn-math' },
+  { name: 'Learn Chemistry', subdomain: 'learn-chemistry.iiskills.in', slug: 'learn-chemistry' },
+  { name: 'Learn Geography', subdomain: 'learn-geography.iiskills.in', slug: 'learn-geography' },
+  { name: 'Learn Aptitude', subdomain: 'learn-apt.iiskills.in', slug: 'learn-apt' },
+  { name: 'Learn PR', subdomain: 'learn-pr.iiskills.in', slug: 'learn-pr' },
+  { name: 'Learn AI', subdomain: 'learn-ai.iiskills.in', slug: 'learn-ai' },
+  { name: 'Learn Management', subdomain: 'learn-management.iiskills.in', slug: 'learn-management' },
+  { name: 'Learn Developer', subdomain: 'learn-developer.iiskills.in', slug: 'learn-developer' },
+];
+
+interface Stats {
+  totalSites: number;
+  totalCourses: number;
+  totalModules: number;
+  totalLessons: number;
+}
+
+interface SiteStat {
+  modules: number;
+  lessons: number;
+}
+
+export default function AdminDashboard() {
+  const { user, loading } = useUser();
+  const [stats, setStats] = useState<Stats>({
+    totalSites: 0,
+    totalCourses: 0,
+    totalModules: 0,
+    totalLessons: 0,
+  });
+  const [siteStats, setSiteStats] = useState<Record<string, SiteStat>>({});
+  const [openTickets, setOpenTickets] = useState(0);
+
+  const isAdmin = user?.role === 'ADMIN';
+
+  useEffect(() => {
+    if (!loading && isAdmin) {
+      fetchContentStats();
+      fetchOpenTickets();
+    }
+  }, [loading, isAdmin]);
+
+  const fetchContentStats = async () => {
+    try {
+      const res = await fetch('/api/admin/content-stats');
+      if (res.ok) {
+        const data = await res.json();
+        setStats({
+          totalSites: data.totalSites ?? 0,
+          totalCourses: data.totalCourses ?? 0,
+          totalModules: data.totalModules ?? 0,
+          totalLessons: data.totalLessons ?? 0,
+        });
+        const lookup: Record<string, SiteStat> = {};
+        (data.bySite ?? []).forEach(
+          ({ site, modules, lessons }: { site: string; modules: number; lessons: number }) => {
+            lookup[site] = { modules, lessons };
+          },
+        );
+        setSiteStats(lookup);
+      }
+    } catch {
+      // non-fatal
+    }
+  };
+
+  const fetchOpenTickets = async () => {
+    try {
+      const res = await fetch('/api/admin/tickets?status=open');
+      if (res.ok) {
+        const data = await res.json();
+        setOpenTickets(data.openCount ?? 0);
+      }
+    } catch {
+      // non-fatal
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral">
+        <div className="text-lg">Loading…</div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral">
+        <div className="text-center">
+          <div className="text-6xl mb-4">🔒</div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Access Denied</h1>
+          <p className="text-gray-600 mb-4">You do not have permission to view this page.</p>
+          <Link href="/" className="text-blue-600 hover:underline">
+            Return to Home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <main className="max-w-7xl mx-auto px-4 py-12">
+      <h1 className="text-4xl font-bold text-primary mb-2">Universal Admin Dashboard</h1>
+      <p className="text-gray-600 mb-8">
+        Manage all iiskills.in sites and content from one central location
+      </p>
+
+      {/* ── Statistics Cards ──────────────────────────────── */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-sm font-semibold opacity-90 mb-1">Sites</h3>
+              <p className="text-4xl font-bold">{stats.totalSites}</p>
+            </div>
+            <div className="text-4xl opacity-80">🌐</div>
+          </div>
+          <p className="text-xs opacity-75 mt-3">Active learn-* apps</p>
+        </div>
+        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-sm font-semibold opacity-90 mb-1">Total Courses</h3>
+              <p className="text-4xl font-bold">{stats.totalCourses}</p>
+            </div>
+            <div className="text-4xl opacity-80">📚</div>
+          </div>
+          <p className="text-xs opacity-75 mt-3">Across all sites</p>
+        </div>
+        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-sm font-semibold opacity-90 mb-1">Modules</h3>
+              <p className="text-4xl font-bold">{stats.totalModules}</p>
+            </div>
+            <div className="text-4xl opacity-80">📋</div>
+          </div>
+          <p className="text-xs opacity-75 mt-3">Course modules</p>
+        </div>
+        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-sm font-semibold opacity-90 mb-1">Lessons</h3>
+              <p className="text-4xl font-bold">{stats.totalLessons}</p>
+            </div>
+            <div className="text-4xl opacity-80">📖</div>
+          </div>
+          <p className="text-xs opacity-75 mt-3">Total lessons</p>
+        </div>
+      </div>
+
+      {/* ── Quick Actions ─────────────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mb-6">Quick Actions</h2>
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+        {[
+          { href: '/admin/users', icon: '👥', label: 'User Management', desc: 'View and manage users', border: 'border-blue-200 hover:border-blue-400' },
+          { href: '/admin/entitlements', icon: '🎟️', label: 'Entitlements', desc: 'Grant/revoke paid access', border: 'border-green-200 hover:border-green-400' },
+          { href: '/admin/admins', icon: '🔐', label: 'Admin Management', desc: 'Manage admin access', border: 'border-yellow-200 hover:border-yellow-400' },
+          { href: '/admin/audit', icon: '📋', label: 'Audit Log', desc: 'View privileged action history', border: 'border-indigo-200 hover:border-indigo-400' },
+          { href: '/admin/settings', icon: '⚙️', label: 'Settings', desc: 'Configure site settings', border: 'border-purple-200 hover:border-purple-400' },
+          {
+            href: '/admin/tickets',
+            icon: '🎫',
+            label: 'Tickets',
+            desc: 'Manage support tickets',
+            border: 'border-amber-200 hover:border-amber-400',
+            badge: openTickets > 0 ? String(openTickets > 99 ? '99+' : openTickets) : undefined,
+          },
+          { href: '/admin/refund-requests', icon: '💸', label: 'Refund Requests', desc: 'Review refund requests', border: 'border-red-200 hover:border-red-400' },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`relative bg-white border-2 ${item.border} rounded-lg shadow-md p-6 hover:shadow-lg transition text-center group`}
+          >
+            {item.badge && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow">
+                {item.badge}
+              </span>
+            )}
+            <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
+              {item.icon}
+            </div>
+            <h3 className="font-bold text-lg text-gray-800 mb-2">{item.label}</h3>
+            <p className="text-sm text-gray-600">{item.desc}</p>
+          </Link>
+        ))}
+      </div>
+
+      {/* ── Multi-Site Management ─────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mb-6">Multi-Site Management</h2>
+      <div className="bg-white rounded-lg shadow-lg p-6 mb-12">
+        <p className="text-gray-600 mb-6">
+          Manage content across all iiskills learning platforms.
+        </p>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {ALL_SITES.map((site) => {
+            const stat = siteStats[site.subdomain] ?? { modules: 0, lessons: 0 };
+            return (
+              <div
+                key={site.subdomain}
+                className="border-2 border-gray-200 rounded-lg p-5 hover:border-blue-400 hover:shadow-lg transition bg-white"
+              >
+                <div className="flex justify-between items-start mb-3">
+                  <h4 className="font-bold text-lg text-gray-800">{site.name}</h4>
+                  <span className="text-xs px-2 py-1 rounded-full font-semibold bg-green-100 text-green-800">
+                    Online
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">{site.subdomain}</p>
+                <div className="mb-4 space-y-1">
+                  <div className="flex items-center text-sm text-gray-600">
+                    <span className="mr-2">📋</span>
+                    <span>{stat.modules} Modules</span>
+                  </div>
+                  <div className="flex items-center text-sm text-gray-600">
+                    <span className="mr-2">📖</span>
+                    <span>{stat.lessons} Lessons</span>
+                  </div>
+                </div>
+                <div className="flex space-x-2">
+                  <a
+                    href={`https://${site.subdomain}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 bg-blue-600 text-white text-center px-3 py-2 rounded text-sm font-semibold hover:bg-blue-700 transition"
+                  >
+                    Visit Site
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Quick Links ───────────────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mb-6">Quick Links</h2>
+      <div className="bg-white rounded-lg shadow-lg p-6 mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <a
+            href="https://iiskills.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-md transition"
+          >
+            <span className="text-2xl mr-3">🏠</span>
+            <span className="font-semibold text-gray-800">View Main Site</span>
+          </a>
+          <Link
+            href="/admin/users"
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-md transition"
+          >
+            <span className="text-2xl mr-3">👥</span>
+            <span className="font-semibold text-gray-800">Manage Users</span>
+          </Link>
+          <Link
+            href="/admin/settings"
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-md transition"
+          >
+            <span className="text-2xl mr-3">⚙️</span>
+            <span className="font-semibold text-gray-800">Site Settings</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* ── Admin Navigation ──────────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mb-6">Admin Navigation</h2>
+      <div className="bg-white rounded-lg shadow-lg p-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-lg font-bold text-accent mb-4 flex items-center">
+              <span className="text-2xl mr-2">👥</span>
+              User &amp; System Management
+            </h3>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/admin/users" className="text-blue-600 hover:underline">
+                  → Users - View and manage users
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/entitlements" className="text-blue-600 hover:underline">
+                  → Entitlements - Grant/revoke paid access
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/admins" className="text-blue-600 hover:underline">
+                  → Admin Management - Manage admins
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/audit" className="text-blue-600 hover:underline">
+                  → Audit Log - View action history
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/tickets" className="text-blue-600 hover:underline">
+                  → Tickets - Manage support tickets
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/settings" className="text-blue-600 hover:underline">
+                  → Settings - Configure site settings
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
