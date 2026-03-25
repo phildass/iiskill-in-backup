@@ -70,7 +70,6 @@ declare -A PORTS=(
   ["learn-physics"]="3010"
   ["learn-pr"]="3011"
   ["learn-apt"]="3012"
-  ["web"]="3040"
 )
 
 # Workspace name for each app directory
@@ -85,7 +84,6 @@ declare -A WORKSPACE_NAME=(
   ["learn-physics"]="learn-physics"
   ["learn-pr"]="learn-pr"
   ["learn-apt"]="learn-apt"
-  ["web"]="web"
 )
 
 ORDER=(
@@ -99,11 +97,9 @@ ORDER=(
   "learn-physics"
   "learn-pr"
   "learn-apt"
-  "web"
 )
 
 # PM2 process names as defined in ecosystem.config.js.
-# Note: the apps/web directory is registered as PM2 process "admin" in ecosystem.config.js.
 PM2_APP_NAMES=(
   "main"
   "learn-ai"
@@ -115,7 +111,6 @@ PM2_APP_NAMES=(
   "learn-physics"
   "learn-pr"
   "learn-apt"
-  "admin"          # apps/web — see ecosystem.config.js: dir: 'web', name: 'admin'
 )
 
 # ----------------------------

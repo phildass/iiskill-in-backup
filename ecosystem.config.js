@@ -70,6 +70,5 @@ module.exports = {
     app({ name: 'learn-physics',    port: 3010, dir: 'learn-physics'   }),
     app({ name: 'learn-pr',         port: 3011, dir: 'learn-pr'        }),
     app({ name: 'learn-apt',        port: 3012, dir: 'learn-apt'       }),
-    app({ name: 'admin',            port: 3040, dir: 'web'             }),
   ],
 };
