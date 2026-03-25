@@ -1,107 +1,131 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useUser } from '@iiskills/hooks';
+
+/** Absolute base URL for the main iiskills.in domain. */
+const MAIN = 'https://iiskills.in';
 
 interface NavLink {
   label: string;
   href: string;
-  external?: boolean;
+  /** Visual accent used to group/highlight sections */
+  accent?: 'admin' | 'auth';
 }
 
-const BASE_NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'All Courses', href: '/#courses' },
-  { label: 'Register', href: '/register' },
-  { label: 'Login', href: '/login' },
-];
-
 /**
- * Navbar – Universal responsive navigation bar for all iiskills pages.
+ * Navbar – Universal responsive navigation bar for all iiskills sub-apps.
  *
- * - Displays the iiskills logo/brand on the left.
- * - Shows Home, All Courses, Register, Login links on all pages.
- * - Adds an Admin link when the logged-in user has the ADMIN role.
- * - Highlights the active route using a blue background pill.
- * - Collapses to a hamburger menu on mobile.
+ * Sections shown based on login state and role:
+ *  - Always:           Home, All Courses
+ *  - Logged out:       Register, Login
+ *  - Logged in:        Dashboard, Certifications
+ *  - ADMIN only:       Admin Panel
+ *  - Logged in:        Sign Out
+ *
+ * All links use absolute iiskills.in URLs so the component works correctly
+ * when embedded in any sub-domain (learn-*.iiskills.in).
  *
  * Must be rendered inside a <UserProvider> tree.
  */
 export default function Navbar() {
-  const pathname = usePathname();
   const { user, loading } = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isLoggedIn = !loading && !!user;
   const isAdmin = user?.role === 'ADMIN';
 
-  const links: NavLink[] = isAdmin
-    ? [...BASE_NAV_LINKS, { label: 'Admin', href: '/admin' }]
-    : BASE_NAV_LINKS;
+  /** Build the ordered link list based on auth state. */
+  const links: NavLink[] = [
+    { label: 'Home', href: `${MAIN}/` },
+    { label: 'All Courses', href: `${MAIN}/#courses` },
+    ...(isLoggedIn
+      ? [
+          { label: 'Dashboard', href: `${MAIN}/dashboard` },
+          { label: 'Certifications', href: `${MAIN}/certifications` },
+        ]
+      : [
+          { label: 'Register', href: `${MAIN}/register`, accent: 'auth' as const },
+          { label: 'Login', href: `${MAIN}/login`, accent: 'auth' as const },
+        ]),
+    ...(isAdmin ? [{ label: 'Admin', href: `${MAIN}/admin`, accent: 'admin' as const }] : []),
+  ];
 
-  const isActive = (href: string): boolean => {
-    if (href.startsWith('http')) return false;
-    if (href === '/' || href === '/#courses') return pathname === '/';
-    return pathname.startsWith(href);
+  const baseClass =
+    'px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+  const linkClass = (link: NavLink): string => {
+    if (link.accent === 'admin')
+      return `${baseClass} bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200`;
+    if (link.accent === 'auth')
+      return `${baseClass} bg-primary text-white hover:bg-blue-700 shadow-sm`;
+    return `${baseClass} text-gray-700 hover:bg-blue-50 hover:text-primary`;
   };
 
-  const linkClass = (href: string): string =>
-    `px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
-      isActive(href)
-        ? 'bg-primary text-white shadow-sm'
-        : 'text-gray-700 hover:bg-blue-50 hover:text-primary'
-    }`;
-
-  const mobileLinkClass = (href: string): string =>
-    `block px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-150 ${
-      isActive(href)
-        ? 'bg-primary text-white'
-        : 'text-gray-700 hover:bg-blue-50 hover:text-primary'
-    }`;
+  const mobileLinkClass = (link: NavLink): string => {
+    if (link.accent === 'admin')
+      return `block px-4 py-3 rounded-lg text-sm font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors duration-150`;
+    if (link.accent === 'auth')
+      return `block px-4 py-3 rounded-lg text-sm font-medium bg-primary text-white hover:bg-blue-700 transition-colors duration-150`;
+    return `block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-150`;
+  };
 
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <nav
+      className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm"
+      aria-label="Main navigation"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
-          <Link href="/" className="flex items-center gap-1 shrink-0">
+          <a href={`${MAIN}/`} className="flex items-center gap-1 shrink-0" aria-label="iiskills.in home">
             <span className="text-primary font-extrabold text-xl tracking-tight">iiskills</span>
             <span className="text-gray-400 font-semibold text-base">.in</span>
-          </Link>
+          </a>
 
           {/* ── Desktop nav ────────────────────────────────────── */}
-          <div className="hidden md:flex items-center gap-1">
-            {links.map((link) =>
-              link.external ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className={linkClass(link.href)}
+          <div className="hidden md:flex items-center gap-2">
+            {links.map((link) => (
+              <a key={link.href} href={link.href} className={linkClass(link)}>
+                {link.label}
+              </a>
+            ))}
+
+            {/* Separator before user info */}
+            {isLoggedIn && (
+              <>
+                <span className="h-5 w-px bg-gray-200 mx-1" aria-hidden="true" />
+                {/* User email badge */}
+                <span
+                  className="text-xs text-gray-500 border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
+                  title={user.email}
+                  aria-label={`Signed in as ${user.email}`}
                 >
-                  {link.label}
+                  {user.email}
+                </span>
+                {/* Sign out */}
+                <a
+                  href={`${MAIN}/api/auth/logout`}
+                  className={`${baseClass} text-gray-500 hover:text-red-600 hover:bg-red-50 border border-gray-200`}
+                >
+                  Sign Out
                 </a>
-              ) : (
-                <Link key={link.href} href={link.href} className={linkClass(link.href)}>
-                  {link.label}
-                </Link>
-              ),
+              </>
             )}
 
-            {/* User indicator (shown when logged in) */}
-            {!loading && user && (
-              <span className="ml-3 text-xs text-gray-500 border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[180px]">
-                {user.email}
-              </span>
+            {/* Skeleton spacer while loading */}
+            {loading && (
+              <span className="h-8 w-20 rounded-lg bg-gray-100 animate-pulse" aria-hidden="true" />
             )}
           </div>
 
           {/* ── Mobile hamburger ───────────────────────────────── */}
           <button
-            className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+            className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
           >
             <svg
               className="w-6 h-6"
@@ -132,33 +156,39 @@ export default function Navbar() {
 
       {/* ── Mobile dropdown ──────────────────────────────────── */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-white shadow-lg">
+        <div
+          id="mobile-nav"
+          className="md:hidden border-t border-gray-200 bg-white shadow-lg"
+          role="navigation"
+          aria-label="Mobile navigation"
+        >
           <div className="px-4 py-3 space-y-1">
-            {links.map((link) =>
-              link.external ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className={mobileLinkClass(link.href)}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={mobileLinkClass(link.href)}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ),
-            )}
-            {!loading && user && (
-              <div className="pt-2 mt-2 border-t border-gray-100 text-xs text-gray-500 px-4">
-                Signed in as {user.email}
-              </div>
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={mobileLinkClass(link)}
+                onClick={() => setMobileOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+
+            {isLoggedIn && (
+              <>
+                <div className="border-t border-gray-100 pt-2 mt-2 space-y-1">
+                  <div className="px-4 py-1 text-xs text-gray-400 truncate" aria-label={`Signed in as ${user.email}`}>
+                    Signed in as {user.email}
+                  </div>
+                  <a
+                    href={`${MAIN}/api/auth/logout`}
+                    className="block px-4 py-3 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors duration-150"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Sign Out
+                  </a>
+                </div>
+              </>
             )}
           </div>
         </div>
