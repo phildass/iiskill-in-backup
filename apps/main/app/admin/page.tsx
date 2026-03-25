@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@iiskills/hooks';
 
 const ALL_SITES = [
@@ -28,6 +28,96 @@ interface SiteStat {
   lessons: number;
 }
 
+/** Login form shown to unauthenticated visitors at /admin */
+function AdminLoginForm() {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ password }),
+      });
+
+      if (res.ok) {
+        // Reload so the UserProvider re-fetches /api/me with the new cookie
+        window.location.reload();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError((data as { error?: string }).error ?? 'Login failed. Please try again.');
+      }
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-neutral px-4">
+      <div className="w-full max-w-md">
+        {/* Card */}
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+          {/* Header strip */}
+          <div className="bg-primary px-8 py-6">
+            <div className="text-4xl mb-2 text-center">🔐</div>
+            <h1 className="text-2xl font-bold text-white text-center">Admin Login</h1>
+            <p className="text-blue-100 text-sm text-center mt-1">iiskills.in Administration</p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="px-8 py-8 space-y-6">
+            <div>
+              <label htmlFor="admin-password" className="block text-sm font-semibold text-gray-700 mb-2">
+                Admin Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+                required
+                autoComplete="current-password"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm"
+              />
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                <span className="text-red-500 mt-0.5" aria-hidden="true">⚠</span>
+                <p className="text-sm text-red-700">{error}</p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {submitting ? 'Signing in…' : 'Sign In'}
+            </button>
+          </form>
+        </div>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
+          <Link href="/" className="hover:text-primary transition-colors">
+            ← Back to iiskills.in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
   const { user, loading } = useUser();
   const [stats, setStats] = useState<Stats>({
@@ -41,14 +131,7 @@ export default function AdminDashboard() {
 
   const isAdmin = user?.role === 'ADMIN';
 
-  useEffect(() => {
-    if (!loading && isAdmin) {
-      fetchContentStats();
-      fetchOpenTickets();
-    }
-  }, [loading, isAdmin]);
-
-  const fetchContentStats = async () => {
+  const fetchContentStats = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/content-stats');
       if (res.ok) {
@@ -70,9 +153,9 @@ export default function AdminDashboard() {
     } catch {
       // non-fatal
     }
-  };
+  }, []);
 
-  const fetchOpenTickets = async () => {
+  const fetchOpenTickets = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/tickets?status=open');
       if (res.ok) {
@@ -82,7 +165,14 @@ export default function AdminDashboard() {
     } catch {
       // non-fatal
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!loading && isAdmin) {
+      fetchContentStats();
+      fetchOpenTickets();
+    }
+  }, [loading, isAdmin, fetchContentStats, fetchOpenTickets]);
 
   if (loading) {
     return (
@@ -92,6 +182,12 @@ export default function AdminDashboard() {
     );
   }
 
+  // Unauthenticated: show login form
+  if (!user) {
+    return <AdminLoginForm />;
+  }
+
+  // Authenticated but not admin: show access denied
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral">
@@ -109,7 +205,18 @@ export default function AdminDashboard() {
 
   return (
     <main className="max-w-7xl mx-auto px-4 py-12">
-      <h1 className="text-4xl font-bold text-primary mb-2">Universal Admin Dashboard</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
+        <h1 className="text-4xl font-bold text-primary">Universal Admin Dashboard</h1>
+        <button
+          onClick={async () => {
+            await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/';
+          }}
+          className="self-start sm:self-auto text-sm font-medium text-gray-600 border border-gray-300 rounded-lg px-4 py-2 hover:bg-gray-50 hover:text-red-600 hover:border-red-300 transition-colors"
+        >
+          Sign Out
+        </button>
+      </div>
       <p className="text-gray-600 mb-8">
         Manage all iiskills.in sites and content from one central location
       </p>
