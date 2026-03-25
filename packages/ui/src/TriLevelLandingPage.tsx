@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import Hero from './HeroManager';
 import { useUser } from '@iiskills/hooks';
-import { useAccess } from '@iiskills/access';
 
 const LEVELS = [
   {
@@ -70,12 +69,9 @@ export default function TriLevelLandingPage({
   sampleLessonId = 1,
 }: TriLevelLandingPageProps) {
   const { user } = useUser();
-  const { canView, reason } = useAccess(appId);
 
   const isAdmin = user?.role === 'ADMIN';
   const isPaid = !isFree;
-  const isEntitled = canView;
-  const shouldShowPaywall = isPaid && !isEntitled && !isAdmin && reason !== 'LOADING';
 
   const [confirmLevel, setConfirmLevel] = useState<(typeof LEVELS)[number] | null>(null);
   const [certWarningChecked, setCertWarningChecked] = useState(false);

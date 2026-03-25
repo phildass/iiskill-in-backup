@@ -86,6 +86,10 @@ export interface HeroProps {
  * photo loaded from the app's own `public/images/` folder.
  *
  * Children are bottom-aligned over the image.
+ *
+ * **Setup requirement**: The consuming app must place its hero images in
+ * `public/images/` and its `appId` must be listed in `APP_IMAGE_ASSIGNMENTS`
+ * above. Images are served via Next.js's static file serving.
  */
 export default function Hero({
   appId,

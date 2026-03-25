@@ -14,7 +14,7 @@ export default function CurriculumPage() {
     <main className="min-h-screen bg-neutral">
       <section className="bg-primary text-white py-12 px-8">
         <Link href="/" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← Back to Course Home
+          <span aria-hidden="true">←</span> Back to Course Home
         </Link>
         <h1 className="text-4xl font-bold">Geography</h1>
         <p className="mt-2 text-white/80">{lessons.length} lessons</p>
