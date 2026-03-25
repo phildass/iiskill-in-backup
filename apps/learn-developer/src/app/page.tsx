@@ -1,47 +1,21 @@
-import { getLessonsByCourse } from '@iiskills/content';
-import Link from 'next/link';
+import { TriLevelLandingPage } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-developer';
-
-/**
- * Web Development home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Web Development</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
-
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
-              >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <TriLevelLandingPage
+      appId="learn-developer"
+      appName="Build the Web of Tomorrow 💻"
+      headline="From Zero to Full-Stack Developer"
+      subheadline="Learn modern web development with the tools used by professional developers at top companies worldwide."
+      features={[
+        { emoji: '🌐', title: 'HTML & CSS Mastery', description: 'Build semantic, accessible, responsive layouts with modern HTML5 and CSS3 techniques' },
+        { emoji: '⚡', title: 'JavaScript & TypeScript', description: 'Master JS fundamentals, ES6+, async programming, and typed development with TypeScript' },
+        { emoji: '⚛️', title: 'React & Next.js', description: 'Build fast, SEO-friendly web apps with the most popular frontend frameworks in the industry' },
+        { emoji: '🖥️', title: 'Backend Development', description: 'Create APIs, handle authentication, and build server-side logic with Node.js and Express' },
+        { emoji: '🗄️', title: 'Databases & SQL', description: 'Design schemas, write queries, and work with relational and non-relational databases' },
+        { emoji: '🚀', title: 'DevOps & Deployment', description: 'Deploy apps to the cloud, manage CI/CD pipelines, and monitor production systems' },
+      ]}
+      isFree={false}
+    />
   );
 }

@@ -1,47 +1,21 @@
-import { getLessonsByCourse } from '@iiskills/content';
-import Link from 'next/link';
+import { TriLevelLandingPage } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-physics';
-
-/**
- * Physics home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Physics</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
-
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
-              >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <TriLevelLandingPage
+      appId="learn-physics"
+      appName="Master the Laws of the Universe ⚛️"
+      headline="Understand How the Universe Works"
+      subheadline="From classical mechanics to quantum physics — build deep, intuitive understanding of the physical world."
+      features={[
+        { emoji: '🔩', title: 'Classical Mechanics', description: 'Master Newton\'s laws, forces, motion, energy, and the foundations of physical analysis' },
+        { emoji: '🌡️', title: 'Thermodynamics', description: 'Understand heat, energy transfer, entropy, and the laws governing all physical processes' },
+        { emoji: '⚡', title: 'Electromagnetism', description: 'Explore electric fields, magnetic forces, circuits, and Maxwell\'s equations' },
+        { emoji: '🌊', title: 'Waves & Optics', description: 'Study wave phenomena, sound, light, reflection, refraction, and optical systems' },
+        { emoji: '⚛️', title: 'Quantum Physics', description: 'Discover the bizarre world of quantum mechanics, uncertainty, and particle-wave duality' },
+        { emoji: '🌌', title: 'Modern Physics', description: 'Explore special relativity, nuclear physics, and the cutting edge of physical science' },
+      ]}
+      isFree={true}
+    />
   );
 }

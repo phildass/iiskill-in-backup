@@ -1,0 +1,252 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, useEffect, useRef } from 'react';
+import Hero from './HeroManager';
+import { useUser } from '@iiskills/hooks';
+import { useAccess } from '@iiskills/access';
+
+const LEVELS = [
+  {
+    id: 'basic',
+    label: 'Basic',
+    emoji: '🟢',
+    description: 'Build fundamental understanding from scratch',
+    color: 'bg-green-600 hover:bg-green-700',
+  },
+  {
+    id: 'intermediate',
+    label: 'Intermediate',
+    emoji: '🔵',
+    description: 'Apply concepts to real-world scenarios',
+    color: 'bg-blue-600 hover:bg-blue-700',
+  },
+  {
+    id: 'advanced',
+    label: 'Advanced',
+    emoji: '🟣',
+    description: 'Master-level expertise and certification',
+    color: 'bg-purple-600 hover:bg-purple-700',
+  },
+];
+
+export interface FeatureItem {
+  emoji: string;
+  title: string;
+  description: string;
+}
+
+export interface TriLevelLandingPageProps {
+  appId: string;
+  appName: string;
+  headline?: string;
+  subheadline?: string;
+  features?: FeatureItem[];
+  isFree?: boolean;
+  heroGradient?: string;
+  heroImage?: string | null;
+  sampleModuleId?: number;
+  sampleLessonId?: number;
+}
+
+/**
+ * TriLevelLandingPage
+ *
+ * Unified landing page for all learning apps.
+ * - Shows hero background image from the app's public/images folder.
+ * - Free / Paid badge.
+ * - Basic / Intermediate / Advanced level entry points.
+ * - "Sample Lesson" and "Enter" CTAs.
+ * - Certificate warning dialog when skipping levels (paid apps only).
+ */
+export default function TriLevelLandingPage({
+  appId,
+  appName,
+  headline,
+  subheadline,
+  features = [],
+  isFree = true,
+  sampleModuleId = 1,
+  sampleLessonId = 1,
+}: TriLevelLandingPageProps) {
+  const { user } = useUser();
+  const { canView, reason } = useAccess(appId);
+
+  const isAdmin = user?.role === 'ADMIN';
+  const isPaid = !isFree;
+  const isEntitled = canView;
+  const shouldShowPaywall = isPaid && !isEntitled && !isAdmin && reason !== 'LOADING';
+
+  const [confirmLevel, setConfirmLevel] = useState<(typeof LEVELS)[number] | null>(null);
+  const [certWarningChecked, setCertWarningChecked] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (confirmLevel && confirmRef.current) {
+      confirmRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [confirmLevel]);
+
+  const handleLevelClick = (level: (typeof LEVELS)[number]) => {
+    if (level.id === 'basic') {
+      window.location.href = '/modules/1/lesson/1';
+      return;
+    }
+    if (isPaid && !isAdmin) {
+      setConfirmLevel(level);
+      setCertWarningChecked(false);
+    } else {
+      window.location.href = `/curriculum?level=${level.id}`;
+    }
+  };
+
+  const handleConfirmSkip = () => {
+    if (!certWarningChecked || !confirmLevel) return;
+    window.location.href = `/curriculum?level=${confirmLevel.id}`;
+  };
+
+  const sampleLessonUrl = `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
+
+  return (
+    <main className="min-h-screen">
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <Hero appId={appId} noOverlay className="h-[70vh] md:h-[80vh] lg:h-[90vh]">
+        <div className="text-white">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">
+            {headline ?? appName}
+          </h1>
+          {subheadline && (
+            <p className="text-lg sm:text-xl leading-relaxed font-normal mb-4">{subheadline}</p>
+          )}
+        </div>
+      </Hero>
+
+      {/* ── Free / Paid + CTA ───────────────────────────────── */}
+      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="flex justify-center mb-4">
+            <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
+              🆓 Free Course
+            </span>
+          </div>
+          <p className="text-lg mb-6 opacity-90">
+            Completely free — start learning today, no payment required.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
+            <Link
+              href={sampleLessonUrl}
+              className="inline-block bg-white text-indigo-600 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all duration-200 text-base sm:text-lg"
+            >
+              📖 Sample Lesson
+            </Link>
+            <Link
+              href="/curriculum"
+              className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition-all duration-200 text-base sm:text-lg"
+            >
+              ▶ Enter
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Level Selection ──────────────────────────────────── */}
+      <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
+              Choose Your Level
+            </h2>
+            <p className="text-lg text-gray-600">
+              Choose your starting point. We recommend starting at Basic to stay
+              certificate-eligible.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {LEVELS.map((level) => (
+              <button
+                key={level.id}
+                onClick={() => handleLevelClick(level)}
+                className={`${level.color} text-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col items-center text-center focus:outline-none focus:ring-4 focus:ring-blue-300`}
+              >
+                <span className="text-5xl mb-3">{level.emoji}</span>
+                <h3 className="text-2xl font-bold mb-2">{level.label}</h3>
+                <p className="text-sm opacity-90">{level.description}</p>
+              </button>
+            ))}
+          </div>
+
+          {/* Certificate warning dialog */}
+          {confirmLevel && (
+            <div
+              ref={confirmRef}
+              className="mt-8 bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-lg max-w-2xl mx-auto"
+            >
+              <h3 className="text-xl font-bold text-amber-800 mb-3">
+                ⚠️ Skipping to {confirmLevel.label}
+              </h3>
+              <p className="text-gray-700 mb-4">
+                We recommend starting at <strong>Basic</strong> to build a strong foundation and
+                remain eligible for a <strong>certificate</strong>.
+              </p>
+              <p className="text-gray-700 mb-5">
+                If you skip levels, you will be{' '}
+                <strong>ineligible for a certificate</strong> for this course.
+              </p>
+              <label className="flex items-start gap-3 cursor-pointer mb-5">
+                <input
+                  type="checkbox"
+                  checked={certWarningChecked}
+                  onChange={(e) => setCertWarningChecked(e.target.checked)}
+                  className="mt-1 w-5 h-5 rounded border-gray-400 accent-amber-600"
+                />
+                <span className="text-gray-800 font-medium">
+                  I understand I will be ineligible for a certificate for this course.
+                </span>
+              </label>
+              <div className="flex gap-3 flex-wrap">
+                <button
+                  onClick={handleConfirmSkip}
+                  disabled={!certWarningChecked}
+                  className="bg-amber-600 text-white px-6 py-2.5 rounded-lg font-bold hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                >
+                  Continue to {confirmLevel.label}
+                </button>
+                <button
+                  onClick={() => setConfirmLevel(null)}
+                  className="bg-gray-200 text-gray-800 px-6 py-2.5 rounded-lg font-bold hover:bg-gray-300 transition"
+                >
+                  Start at Basic Instead
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── Features ─────────────────────────────────────────── */}
+      {features.length > 0 && (
+        <section className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
+              What You&apos;ll Master
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-100"
+                >
+                  <div className="text-4xl mb-4">{feature.emoji}</div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
