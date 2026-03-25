@@ -1,7 +1,7 @@
-const { theme, safelist, plugins } = require('../../tailwind.config.js');
+import { theme, safelist, plugins } from '../../tailwind.config.js';
 
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: [
     './src/**/*.{js,ts,jsx,tsx}',
     '../../packages/ui/src/**/*.{js,ts,jsx,tsx}',

@@ -12,3 +12,5 @@ export type { HeroProps, SecondaryImageProps } from './HeroManager';
 
 export { default as TriLevelLandingPage } from './TriLevelLandingPage';
 export type { TriLevelLandingPageProps, FeatureItem } from './TriLevelLandingPage';
+
+export { default as Navbar } from './Navbar';
