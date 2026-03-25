@@ -62,7 +62,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   cookieStore.set('admin_session', expectedToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/',
     // 7-day session
     maxAge: 60 * 60 * 24 * 7,

@@ -14,8 +14,8 @@ interface NavLink {
 const BASE_NAV_LINKS: NavLink[] = [
   { label: 'Home', href: '/' },
   { label: 'All Courses', href: '/#courses' },
-  { label: 'Register', href: 'https://iiskills.in/register', external: true },
-  { label: 'Login', href: 'https://iiskills.in/login', external: true },
+  { label: 'Register', href: '/register' },
+  { label: 'Login', href: '/login' },
 ];
 
 /**
