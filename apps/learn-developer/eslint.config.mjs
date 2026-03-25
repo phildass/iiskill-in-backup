@@ -10,8 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  { ignores: ['next-env.d.ts', 'tailwind.config.js', '.next/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
 ];
 
 export default eslintConfig;
-

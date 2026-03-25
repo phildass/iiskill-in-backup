@@ -9,7 +9,7 @@ IFS=$'\n\t'
 # - DISABLES nginx sites for iiskills.in by removing symlinks from sites-enabled ONLY
 # - Yarn install at repo root
 # - Builds apps via yarn workspaces (from repo root)
-# - Starts PM2 apps one-by-one on fixed ports
+# - Starts PM2 apps via ecosystem.config.js (standalone server.js, fixed ports)
 # - Saves PM2 process list (assumes pm2 startup already set)
 # ============================================================
 
@@ -24,7 +24,6 @@ NGINX_SITES_AVAILABLE="${NGINX_SITES_AVAILABLE:-/etc/nginx/sites-available}"
 NGINX_SITES_ENABLED="${NGINX_SITES_ENABLED:-/etc/nginx/sites-enabled}"
 DOMAIN_ROOT="iiskills.in"
 
-PM2_NAMESPACE="${PM2_NAMESPACE:-iiskills}"
 NODE_ENV="${NODE_ENV:-production}"
 
 # If your workspaces are named like "@iiskills/main", "@iiskills/learn-math", etc:
@@ -57,32 +56,61 @@ EOF
 }
 
 # ----------------------------
-# App -> port map (learn-ai removed)
+# App -> port map
+# Canonical source: ecosystem.config.js + nginx/iiskills.in.conf
 # ----------------------------
 declare -A PORTS=(
   ["main"]="3000"
-
-  ["learn-management"]="3016"
-  ["learn-math"]="3017"
-  ["learn-geography"]="3011"
-  ["learn-physics"]="3020"
-  ["learn-pr"]="3021"
-
+  ["learn-ai"]="3002"
   ["learn-chemistry"]="3005"
-  ["learn-apt"]="3002"
-  ["learn-developer"]="3007"
+  ["learn-developer"]="3006"
+  ["learn-geography"]="3007"
+  ["learn-management"]="3008"
+  ["learn-math"]="3009"
+  ["learn-physics"]="3010"
+  ["learn-pr"]="3011"
+  ["learn-apt"]="3012"
+)
+
+# Workspace name for each app directory
+declare -A WORKSPACE_NAME=(
+  ["main"]="main"
+  ["learn-ai"]="learn-ai"
+  ["learn-chemistry"]="learn-chemistry"
+  ["learn-developer"]="learn-developer"
+  ["learn-geography"]="learn-geography"
+  ["learn-management"]="learn-management"
+  ["learn-math"]="learn-math"
+  ["learn-physics"]="learn-physics"
+  ["learn-pr"]="learn-pr"
+  ["learn-apt"]="learn-apt"
 )
 
 ORDER=(
   "main"
+  "learn-ai"
+  "learn-chemistry"
+  "learn-developer"
+  "learn-geography"
   "learn-management"
   "learn-math"
-  "learn-geography"
   "learn-physics"
   "learn-pr"
-  "learn-chemistry"
   "learn-apt"
+)
+
+# PM2 process names as defined in ecosystem.config.js.
+PM2_APP_NAMES=(
+  "main"
+  "learn-ai"
+  "learn-chemistry"
   "learn-developer"
+  "learn-geography"
+  "learn-management"
+  "learn-math"
+  "learn-physics"
+  "learn-pr"
+  "learn-apt"
 )
 
 # ----------------------------
@@ -104,8 +132,8 @@ git checkout "${BRANCH}"
 git reset --hard "origin/${BRANCH}"
 
 log "Stopping PM2 apps (best-effort)"
-for app in "${ORDER[@]}"; do
-  pm2 delete "${PM2_NAMESPACE}:${app}" >/dev/null 2>&1 || true
+for pm2_name in "${PM2_APP_NAMES[@]}"; do
+  pm2 delete "${pm2_name}" >/dev/null 2>&1 || true
 done
 
 log "Disabling nginx sites for *${DOMAIN_ROOT} (remove from sites-enabled ONLY)"
@@ -126,34 +154,26 @@ yarn install
 
 log "Build apps one-by-one (Yarn workspaces)"
 for app in "${ORDER[@]}"; do
-  # Workspace name assumption: "${WORKSPACE_PREFIX}/${app}"
-  ws="${WORKSPACE_PREFIX}/${app}"
+  ws="${WORKSPACE_PREFIX}/${WORKSPACE_NAME[$app]}"
   log "Building workspace ${ws}"
   NODE_ENV="${NODE_ENV}" yarn workspace "${ws}" run build
 done
 
-log "Start PM2 apps one-by-one with fixed ports"
-for app in "${ORDER[@]}"; do
-  port="${PORTS[${app}]:-}"
-  [[ -n "${port}" ]] || die "No port configured for app: ${app}"
-
-  app_dir="${REPO_DIR}/${APPS_DIR}/${app}"
-  [[ -d "${app_dir}" ]] || die "Missing app dir: ${app_dir}"
-
-  ws="${WORKSPACE_PREFIX}/${app}"
-
-  log "Starting ${app} on port ${port} via PM2 (workspace ${ws})"
-
-  pm2 start bash \
-    --name "${PM2_NAMESPACE}:${app}" \
-    --cwd "${REPO_DIR}" \
-    --interpreter bash \
-    -- \
-    -lc "export NODE_ENV='${NODE_ENV}'; export PORT='${port}'; yarn workspace '${ws}' run start -- -p '${port}' || yarn workspace '${ws}' run start"
-done
+log "Start all PM2 apps via ecosystem.config.js (standalone server.js, fixed ports)"
+# ecosystem.config.js defines:
+#   script: .next/standalone/server.js   (standalone build)
+#   env: NODE_ENV=production, PORT=<port>, HOSTNAME=127.0.0.1
+# DEPLOY_PATH must point to the repo root so the paths resolve correctly.
+DEPLOY_PATH="${REPO_DIR}" pm2 start "${REPO_DIR}/ecosystem.config.js" --update-env
 
 log "Saving PM2 process list (pm2 startup assumed already configured)"
 pm2 save
+
+log "Re-enabling nginx site and reloading"
+sudo_if_needed ln -sf "${NGINX_SITES_AVAILABLE}/iiskills.in.conf" \
+  "${NGINX_SITES_ENABLED}/iiskills.in.conf" 2>/dev/null || true
+sudo_if_needed nginx -t
+sudo_if_needed nginx -s reload
 
 log "Done. Current PM2 status:"
 pm2 ls
