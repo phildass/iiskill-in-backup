@@ -347,10 +347,7 @@ export default function HomePage() {
       {/* ── Footer ───────────────────────────────────────────── */}
       <footer className="border-t border-slate-200 bg-white py-8 px-8 text-center text-sm text-charcoal/50">
         <p className="mb-2">
-          Questions? Write to us at{' '}
-          <a href="mailto:support@iiskills.in" className="text-accent hover:underline">
-            support@iiskills.in
-          </a>
+          If you have any issues, go to your dashboard and raise a ticket. We will revert as soon as possible.
         </p>
         <p>
           <Link href="/terms" className="hover:text-accent transition-colors">

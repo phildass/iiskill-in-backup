@@ -17,10 +17,11 @@ interface NavLink {
  * Navbar – Universal responsive navigation bar for all iiskills sub-apps.
  *
  * Sections shown based on login state and role:
- *  - Always:           Home, All Courses
+ *  - Always:           Home, All Courses, Skilling
  *  - Logged out:       Register, Login
- *  - Logged in:        Dashboard, Certifications
- *  - ADMIN only:       Admin Panel
+ *  - Logged in:        My Dashboard, Certifications
+ *  - ADMIN only:       Admin Panel  (+ ADMIN badge)
+ *  - Paid user:        PAID USER badge
  *  - Logged in:        Sign Out
  *
  * All links use absolute iiskills.in URLs so the component works correctly
@@ -34,14 +35,19 @@ export default function Navbar() {
 
   const isLoggedIn = !loading && !!user;
   const isAdmin = user?.role === 'ADMIN';
+  const isPaidUser =
+    user?.role === 'STUDENT' &&
+    (user as { role: 'STUDENT'; entitledCourses: string[]; email: string }).entitledCourses
+      .length > 0;
 
   /** Build the ordered link list based on auth state. */
   const links: NavLink[] = [
     { label: 'Home', href: `${MAIN}/` },
     { label: 'All Courses', href: `${MAIN}/#courses` },
+    { label: 'Skilling', href: `${MAIN}/skilling` },
     ...(isLoggedIn
       ? [
-          { label: 'Dashboard', href: `${MAIN}/dashboard` },
+          { label: 'My Dashboard', href: `${MAIN}/dashboard` },
           { label: 'My Certificates', href: `${MAIN}/certificates` },
         ]
       : [
@@ -91,11 +97,26 @@ export default function Navbar() {
               </a>
             ))}
 
-            {/* Separator before user info */}
+            {/* ── User badges + info ──────────────────────────── */}
             {isLoggedIn && (
               <>
                 <span className="h-5 w-px bg-gray-200 mx-1" aria-hidden="true" />
-                {/* User email badge */}
+
+                {/* ADMIN badge */}
+                {isAdmin && (
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    ADMIN
+                  </span>
+                )}
+
+                {/* PAID USER badge — shown when student has at least one active entitlement */}
+                {isPaidUser && (
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-200">
+                    PAID USER
+                  </span>
+                )}
+
+                {/* User email */}
                 <span
                   className="text-xs text-gray-500 border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
                   title={user.email}
@@ -103,6 +124,7 @@ export default function Navbar() {
                 >
                   {user.email}
                 </span>
+
                 {/* Sign out */}
                 <a
                   href={`${MAIN}/api/auth/logout`}
@@ -177,6 +199,19 @@ export default function Navbar() {
             {isLoggedIn && (
               <>
                 <div className="border-t border-gray-100 pt-2 mt-2 space-y-1">
+                  {/* Badges on mobile */}
+                  <div className="flex gap-2 px-4 py-1">
+                    {isAdmin && (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        ADMIN
+                      </span>
+                    )}
+                    {isPaidUser && (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-200">
+                        PAID USER
+                      </span>
+                    )}
+                  </div>
                   <div className="px-4 py-1 text-xs text-gray-400 truncate" aria-label={`Signed in as ${user.email}`}>
                     Signed in as {user.email}
                   </div>
@@ -196,3 +231,4 @@ export default function Navbar() {
     </nav>
   );
 }
+

@@ -7,30 +7,38 @@ function deriveSessionToken(password: string): string {
 }
 
 /**
- * Middleware — server-side route protection.
+ * Middleware — server-side route protection for apps/main.
  *
  * Rules:
- *  - /admin/* routes require a valid admin_session cookie.
- *    Unauthenticated requests are redirected to /admin (the login form).
- *  - All other routes pass through unchanged.
- *
- * Note: /admin itself is excluded from the redirect loop (it's the login page).
+ *  1. If OTP_DISABLED=true, block any /api/otp/* routes with a 400 and
+ *     clear error message.
+ *  2. /admin/* routes require a valid admin_session cookie.
+ *     Unauthenticated requests are redirected to /admin (the login form).
  */
 export function middleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
 
-  // Guard /admin (the login page) and all /admin/* sub-routes.
-  // /admin itself is allowed through when there's no session (it renders the login form).
-  // /admin/* sub-routes require a valid session and redirect to /admin if missing.
+  // ── OTP_DISABLED guard ──────────────────────────────────────────────────────
+  // No OTP UI pages or endpoints should be reachable when OTP is disabled.
+  if (process.env.OTP_DISABLED === 'true' && pathname.startsWith('/api/otp')) {
+    return NextResponse.json(
+      {
+        error:
+          'OTP is disabled. Please start payment from iiskills.in so a payment token is included.',
+      },
+      { status: 400 },
+    );
+  }
+
+  // ── Admin route guard ───────────────────────────────────────────────────────
   if (pathname.startsWith('/admin/') || pathname === '/admin') {
     const adminPassword = process.env.ADMIN_PASSWORD;
 
-    // If ADMIN_PASSWORD is not configured, allow access (dev mode)
+    // Dev mode: no password configured → allow all
     if (!adminPassword) return NextResponse.next();
 
     const sessionCookie = req.cookies.get('admin_session');
     if (!sessionCookie?.value) {
-      // Not logged in — redirect to /admin login form only for sub-routes
       if (pathname !== '/admin') {
         const url = req.nextUrl.clone();
         url.pathname = '/admin';
@@ -41,7 +49,6 @@ export function middleware(req: NextRequest): NextResponse {
 
     const expectedToken = deriveSessionToken(adminPassword);
     if (sessionCookie.value !== expectedToken) {
-      // Invalid token — clear cookie and redirect to login
       const url = req.nextUrl.clone();
       url.pathname = '/admin';
       const response = NextResponse.redirect(url);
@@ -54,5 +61,6 @@ export function middleware(req: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/api/otp/:path*'],
 };
+

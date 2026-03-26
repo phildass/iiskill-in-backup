@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const EFFECTIVE_DATE = '24 March 2026';
-const SUPPORT_EMAIL  = 'support@iiskills.in';
+const SUPPORT_TEXT = 'If you have any issues, go to your dashboard and raise a ticket. We will revert as soon as possible.';
 const SITE_URL       = 'https://iiskills.in';
 
 export default function TermsPage() {
@@ -97,8 +97,8 @@ export default function TermsPage() {
           <p className="leading-relaxed text-charcoal/80">
             Your use of the Platform is also governed by our Privacy Policy. We use Supabase
             for authentication and data storage. We do not sell personal data to third parties.
-            For details on data collection, storage, and your rights, please contact us at{' '}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">{SUPPORT_EMAIL}</a>.
+            For details on data collection, storage, and your rights, please{' '}
+            <a href="https://iiskills.in/dashboard" className="text-accent hover:underline">raise a ticket in your dashboard</a>.
           </p>
         </section>
 
@@ -146,17 +146,14 @@ export default function TermsPage() {
         <section className="bg-white border border-slate-200 rounded-xl p-6">
           <h2 className="text-2xl font-bold mb-3">12. Contact Us</h2>
           <p className="text-charcoal/80 leading-relaxed">
-            For any questions, concerns, or requests regarding these Terms, please reach out to
-            our support team:
+            {SUPPORT_TEXT}
           </p>
-          <p className="mt-3 text-lg font-semibold">
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="text-accent hover:underline focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
-            >
-              {SUPPORT_EMAIL}
-            </a>
-          </p>
+          <a
+            href="https://iiskills.in/dashboard/tickets"
+            className="inline-block mt-3 bg-primary text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-700 transition text-sm"
+          >
+            Go to My Dashboard →
+          </a>
         </section>
 
       </article>

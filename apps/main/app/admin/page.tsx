@@ -424,6 +424,187 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
+
+      {/* ── Admin Briefing ────────────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mt-12 mb-6">
+        🛡️ Admin Briefing: iiskills.in Launch Operations
+      </h2>
+      <div className="bg-white rounded-lg shadow-lg p-8 space-y-8 text-gray-700">
+        <p className="text-gray-600 leading-relaxed">
+          Welcome to the command center. Our v1.0 architecture is designed to give you
+          &ldquo;God Mode&rdquo; over the platform while automating the heavy lifting of security
+          and moderation. Below is your operational guide for day one.
+        </p>
+
+        {/* 1. God Mode */}
+        <section>
+          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <span>1.</span> The Global &ldquo;God Mode&rdquo;
+          </h3>
+          <p className="text-gray-600 mb-3">
+            Your account is special. As long as <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">is_admin</code> is
+            set to <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">true</code> in your Supabase profile:
+          </p>
+          <ul className="space-y-2 pl-4">
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 font-bold mt-0.5">✓</span>
+              <span><strong>Zero Paywalls:</strong> You will never see a &ldquo;Pay Now&rdquo; button or a
+              restricted content wall.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-green-500 font-bold mt-0.5">✓</span>
+              <span><strong>Full Access:</strong> You can enter any <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">learn-*</code> app
+              and view all lessons to verify content quality without needing a personal entitlement.</span>
+            </li>
+          </ul>
+        </section>
+
+        <hr className="border-gray-100" />
+
+        {/* 2. Ticket Management */}
+        <section>
+          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <span>2.</span> The New Ticket Management System
+          </h3>
+          <p className="text-gray-600 mb-3">
+            We have centralised all support. Your primary workspace is now the{' '}
+            <Link href="/admin/tickets" className="text-blue-600 hover:underline font-medium">
+              Admin Tickets Dashboard
+            </Link>.
+          </p>
+          <ul className="space-y-3 pl-4">
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5">🔔</span>
+              <span><strong>The &ldquo;Not Seen Yet&rdquo; Badge:</strong> In your navbar, you will see a
+              real-time count of tickets in the <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">NOT_SEEN_YET</code> status.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5">🔄</span>
+              <div>
+                <strong>Status Workflow:</strong>
+                <ul className="mt-2 space-y-1.5 pl-2">
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-red-500" />
+                    <span><strong>Not Seen Yet</strong> — New issues requiring immediate attention.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-blue-500" />
+                    <span><strong>Under Review</strong> — Use this when investigating a payment or technical bug.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-green-500" />
+                    <span><strong>Resolved</strong> — Once the student is satisfied, move the ticket here to clear your active queue.</span>
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5">💬</span>
+              <span><strong>Direct Replies:</strong> You can reply directly to any ticket. These replies
+              appear instantly in the student&apos;s dashboard.</span>
+            </li>
+          </ul>
+        </section>
+
+        <hr className="border-gray-100" />
+
+        {/* 3. Moderation */}
+        <section>
+          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <span>3.</span> Automated Moderation &amp; The Strike System
+          </h3>
+          <p className="text-gray-600 mb-3">
+            To protect the community, we&apos;ve implemented a &ldquo;fail-safe&rdquo; moderation hook.
+          </p>
+          <ul className="space-y-2 pl-4">
+            <li className="flex items-start gap-2">
+              <span className="text-red-500 font-bold mt-0.5">⚡</span>
+              <span><strong>The 3-Strike Rule:</strong> Any message or ticket containing blacklisted
+              terms will be blocked server-side. Upon the 3rd violation, the user&apos;s{' '}
+              <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">is_banned</code> flag is automatically
+              set to <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">true</code> and all their access is revoked.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-500 font-bold mt-0.5">🔧</span>
+              <div>
+                <strong>Manual Overrides</strong> — In the Admin User Management tool you can:
+                <ul className="mt-1.5 space-y-1 pl-4 text-gray-600 list-disc">
+                  <li>Reset a student&apos;s <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">strikes_count</code>.</li>
+                  <li>Unban a user if an appeal is successful.</li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <hr className="border-gray-100" />
+
+        {/* 4. Deployment */}
+        <section>
+          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <span>4.</span> Technical Reliability (The deploy-all.sh Engine)
+          </h3>
+          <p className="text-gray-600 mb-3">
+            We are using an Atomic Deployment Process. If you need to push a content update:
+          </p>
+          <ol className="space-y-2 pl-4 list-decimal list-inside text-gray-600">
+            <li>Run <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">./deploy-all.sh</code>.</li>
+            <li>The script uses <strong>Turbo Serial Builds</strong> to prevent server memory crashes.</li>
+            <li><strong>PM2 Reloads</strong> ensure students aren&apos;t kicked out of their lessons while you update the site.</li>
+          </ol>
+        </section>
+
+        <hr className="border-gray-100" />
+
+        {/* Operational Checklist */}
+        <section>
+          <h3 className="text-xl font-bold text-gray-900 mb-4">✅ Operational Checklist for Launch</h3>
+          <ul className="space-y-3">
+            {[
+              {
+                icon: '🪣',
+                text: (
+                  <>
+                    <strong>Verify Storage:</strong> Ensure the{' '}
+                    <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono">ticket_proofs</code>{' '}
+                    bucket in Supabase is active.
+                  </>
+                ),
+              },
+              {
+                icon: '🔴',
+                text: (
+                  <>
+                    <strong>Monitor &ldquo;Not Seen Yet&rdquo;:</strong> Keep the admin badge at zero to
+                    maintain our &ldquo;Fast Revert&rdquo; promise.
+                  </>
+                ),
+              },
+              {
+                icon: '🔐',
+                text: (
+                  <>
+                    <strong>Safety First:</strong> Avoid sharing your Admin account credentials;
+                    use the SQL Editor to promote other team members to Admin status individually.
+                  </>
+                ),
+              },
+            ].map((item, i) => (
+              <li key={i} className="flex items-start gap-3 bg-gray-50 rounded-lg p-4 border border-gray-100">
+                <span className="text-2xl">{item.icon}</span>
+                <p className="text-gray-700 leading-relaxed">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-5">
+            <p className="text-blue-800 font-medium leading-relaxed">
+              💡 <strong>Internal Policy:</strong> &ldquo;Our goal is 100% entitlement accuracy. If a
+              user raises a ticket with payment proof, verify and grant access immediately.&rdquo;
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
