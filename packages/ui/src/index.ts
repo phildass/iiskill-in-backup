@@ -14,3 +14,12 @@ export { default as TriLevelLandingPage } from './TriLevelLandingPage';
 export type { TriLevelLandingPageProps, FeatureItem } from './TriLevelLandingPage';
 
 export { default as Navbar } from './Navbar';
+
+// ── New deterministic access-control UI components ───────────────────────────
+export { AccessGuard } from './AccessGuard';
+export type { AccessGuardProps } from './AccessGuard';
+
+export { PayNowCTA } from './PayNowCTA';
+export type { PayNowCTAProps } from './PayNowCTA';
+
+export { LoginPrompt } from './LoginPrompt';
