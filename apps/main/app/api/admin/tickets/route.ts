@@ -62,7 +62,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   // Enrich tickets with submitting user's moderation state
   const userIds = [...new Set((tickets ?? []).map((t: { user_id: string }) => t.user_id))];
-  let profileMap: Record<string, { strikes_count: number; is_banned: boolean }> = {};
+  const profileMap: Record<string, { strikes_count: number; is_banned: boolean }> = {};
 
   if (userIds.length > 0) {
     const { data: profiles } = await supabaseAdmin
