@@ -19,7 +19,9 @@ function deriveSessionToken(password: string): string {
 export function middleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
 
-  // Only guard /admin/* sub-routes (not /admin itself which shows the login form)
+  // Guard /admin (the login page) and all /admin/* sub-routes.
+  // /admin itself is allowed through when there's no session (it renders the login form).
+  // /admin/* sub-routes require a valid session and redirect to /admin if missing.
   if (pathname.startsWith('/admin/') || pathname === '/admin') {
     const adminPassword = process.env.ADMIN_PASSWORD;
 

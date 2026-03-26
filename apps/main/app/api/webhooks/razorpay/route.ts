@@ -27,6 +27,10 @@ interface RazorpayWebhookPayload {
   };
 }
 
+interface PaymentRecord {
+  id: string;
+}
+
 /**
  * POST /api/webhooks/razorpay
  *
@@ -133,7 +137,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           user_id: userId,
           app_id: appId,
           source: 'payment',
-          payment_id: (paymentRecord as { id: string }).id,
+          payment_id: (paymentRecord as PaymentRecord).id,
         },
         { onConflict: 'user_id,app_id' }
       );

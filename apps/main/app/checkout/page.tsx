@@ -116,13 +116,15 @@ function CheckoutContent() {
     rzp.open();
   }
 
-  // Auto-open Razorpay when ready
+  // Auto-open Razorpay when ready — only depends on status transitioning to 'ready'
   useEffect(() => {
     if (status === 'ready' && checkoutData && window.Razorpay) {
       openRazorpay();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+    // openRazorpay reads checkoutData and setStatus which are stable within a render cycle;
+    // we intentionally only re-run when status changes to 'ready' to avoid double-open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, checkoutData]);
 
   if (status === 'success') {
     return (
