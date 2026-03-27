@@ -1,0 +1,25 @@
+{
+  "name": "iiskills — Management | Skilling India",
+  "short_name": "Learn Mgmt",
+  "description": "Learn leadership, strategy, operations, and organisational skills.",
+  "start_url": "https://learn-management.iiskills.in/",
+  "scope": "https://learn-management.iiskills.in/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://iiskills.in/manifest.json"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "name": "iiskills — Skilling India",
+  "short_name": "iiskills",
+  "description": "2,400 structured lessons across 9 disciplines. Learn AI, Web Dev, PR, Management, Physics, Math, Chemistry, Geography, and Aptitude.",
+  "start_url": "https://iiskills.in/",
+  "scope": "https://iiskills.in/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Learn AI",
+      "short_name": "AI",
+      "description": "Artificial Intelligence course",
+      "url": "https://learn-ai.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Web Dev",
+      "short_name": "Dev",
+      "description": "Full-Stack Web Development course",
+      "url": "https://learn-developer.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn PR",
+      "short_name": "PR",
+      "description": "Public Relations course",
+      "url": "https://learn-pr.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Management",
+      "short_name": "Mgmt",
+      "description": "Business Management course",
+      "url": "https://learn-management.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Physics",
+      "short_name": "Physics",
+      "description": "Physics course — free",
+      "url": "https://learn-physics.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Math",
+      "short_name": "Math",
+      "description": "Mathematics course — free",
+      "url": "https://learn-math.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Chemistry",
+      "short_name": "Chem",
+      "description": "Chemistry course — free",
+      "url": "https://learn-chemistry.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Geography",
+      "short_name": "Geo",
+      "description": "Geography course — free",
+      "url": "https://learn-geography.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Learn Aptitude",
+      "short_name": "Apt",
+      "description": "Aptitude training — free",
+      "url": "https://learn-apt.iiskills.in/",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
