@@ -48,7 +48,7 @@ export default function Navbar() {
     ...(isLoggedIn
       ? [
           { label: 'My Dashboard', href: `${MAIN}/dashboard` },
-          { label: 'My Certificates', href: `${MAIN}/certificates` },
+          { label: 'Certificates', href: `${MAIN}/certificates` },
         ]
       : [
           { label: 'Register', href: `${MAIN}/register`, accent: 'auth' as const },
