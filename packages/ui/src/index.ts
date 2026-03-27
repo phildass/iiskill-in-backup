@@ -23,3 +23,6 @@ export { PayNowCTA } from './PayNowCTA';
 export type { PayNowCTAProps } from './PayNowCTA';
 
 export { LoginPrompt } from './LoginPrompt';
+
+export { default as Footer } from './Footer';
+export type { FooterProps } from './Footer';
