@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Skilling — iiskills.in Platform Updates',
+  title: 'Newsletter - Skilling — iiskills.in Platform Updates',
   description:
     'Latest updates, architectural changes, and best-practice guides for iiskills.in learners.',
 };

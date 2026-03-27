@@ -44,7 +44,7 @@ export default function Navbar() {
   const links: NavLink[] = [
     { label: 'Home', href: `${MAIN}/` },
     { label: 'All Courses', href: `${MAIN}/#courses` },
-    { label: 'Skilling', href: `${MAIN}/skilling` },
+    { label: 'Newsletter - Skilling', href: `${MAIN}/skilling` },
     ...(isLoggedIn
       ? [
           { label: 'My Dashboard', href: `${MAIN}/dashboard` },
