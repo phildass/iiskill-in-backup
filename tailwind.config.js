@@ -19,6 +19,20 @@ module.exports = {
       fontFamily: {
         sans: ['Inter', 'Arial', 'sans-serif'],
       },
+      keyframes: {
+        confetti: {
+          '0%':   { transform: 'translateY(-10px) rotate(0deg)', opacity: '1' },
+          '100%': { transform: 'translateY(110vh) rotate(720deg)', opacity: '0' },
+        },
+        slideUp: {
+          '0%':   { transform: 'translateY(1rem)', opacity: '0' },
+          '100%': { transform: 'translateY(0)',    opacity: '1' },
+        },
+      },
+      animation: {
+        confetti: 'confetti 1.4s ease-in forwards',
+        slideUp:  'slideUp 0.25s ease-out forwards',
+      },
     },
   },
   safelist: [

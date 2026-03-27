@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useUser } from '@iiskills/hooks';
+import { createClient } from '@/app/lib/supabase';
 
 type Tab = 'overview' | 'courses' | 'messages' | 'tickets' | 'profile';
 
@@ -26,11 +28,124 @@ const ALL_COURSES = [
   { id: 'learn-developer', name: 'Learn Developer', emoji: '💻', url: 'https://learn-developer.iiskills.in', free: false },
 ];
 
+// ── Pure-CSS confetti (no external library, $0 cost) ─────────────────────────
+function ConfettiBurst() {
+  const COLOURS = ['#2563eb', '#16a34a', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+  const pieces = Array.from({ length: 48 }, (_, i) => ({
+    id: i,
+    colour: COLOURS[i % COLOURS.length],
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 0.6}s`,
+    size: `${6 + Math.random() * 8}px`,
+    duration: `${1.2 + Math.random() * 0.8}s`,
+  }));
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+      {pieces.map((p) => (
+        <span
+          key={p.id}
+          className="absolute top-0 block rounded-sm animate-[confetti_1.4s_ease-in_forwards]"
+          style={{
+            left: p.left,
+            width: p.size,
+            height: p.size,
+            background: p.colour,
+            animationDelay: p.delay,
+            animationDuration: p.duration,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Payment-success banner ────────────────────────────────────────────────────
+function PaymentSuccessBanner({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg bg-green-600 text-white rounded-2xl shadow-2xl px-6 py-4 flex items-start gap-4"
+    >
+      <span className="text-3xl leading-none" aria-hidden="true">🎉</span>
+      <div className="flex-1 min-w-0">
+        <p className="font-bold text-lg">Welcome to the Pro Tier!</p>
+        <p className="text-sm opacity-90 mt-0.5">
+          Your course is now unlocked. Start learning right away!
+        </p>
+      </div>
+      <button
+        onClick={onDismiss}
+        aria-label="Dismiss"
+        className="opacity-70 hover:opacity-100 shrink-0 text-xl leading-none"
+      >
+        ✕
+      </button>
+    </div>
+  );
+}
+
+// ── Dashboard page ────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user, loading } = useUser();
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [dashboardData, setDashboardData] = useState<Record<string, unknown>>({});
 
+  // ── payment=success: confetti + banner ─────────────────────────────────────
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showPayBanner, setShowPayBanner] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('payment') === 'success') {
+      setShowConfetti(true);
+      setShowPayBanner(true);
+      // Remove param from URL without reload
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payment');
+      window.history.replaceState({}, '', url.toString());
+      // Auto-dismiss confetti after 3 s
+      setTimeout(() => setShowConfetti(false), 3000);
+    }
+  }, [searchParams]);
+
+  // ── Realtime: refresh entitlements without page reload ─────────────────────
+  // We store a locally-derived entitled-courses list that the Supabase
+  // Realtime channel can append to the moment a new entitlement arrives.
+  const [realtimeEntitlements, setRealtimeEntitlements] = useState<string[] | null>(null);
+  const supabaseRef = useRef(createClient());
+
+  useEffect(() => {
+    if (!user) return;
+    const supabase = supabaseRef.current;
+    const userId = (user as { id?: string }).id;
+    if (!userId) return;
+
+    const channel = supabase
+      .channel('dashboard-entitlements-refresh')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'entitlements',
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          const newAppId = (payload.new as { app_id?: string }).app_id ?? '';
+          // Append new entitlement without reloading — merge with current list
+          setRealtimeEntitlements((prev) => {
+            const base = prev ?? (user as { entitledCourses?: string[] }).entitledCourses ?? [];
+            return base.includes(newAppId) ? base : [...base, newAppId];
+          });
+        },
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [user]);
+
+  // ── /api/me fetch ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (user) {
       fetch('/api/me', { credentials: 'include' })
@@ -66,8 +181,19 @@ export default function Dashboard() {
     );
   }
 
+  // Merge server-provided entitlements with any Realtime-received ones
+  const effectiveEntitlements =
+    realtimeEntitlements ??
+    (user as { entitledCourses?: string[] }).entitledCourses ??
+    [];
+
   return (
     <div className="min-h-screen bg-gray-50">
+      {showConfetti && <ConfettiBurst />}
+      {showPayBanner && (
+        <PaymentSuccessBanner onDismiss={() => setShowPayBanner(false)} />
+      )}
+
       {/* ── Header ────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-8 px-4">
         <div className="max-w-7xl mx-auto">
@@ -115,10 +241,17 @@ export default function Dashboard() {
       {/* ── Tab Content ───────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-4 py-8">
         {activeTab === 'overview' && (
-          <OverviewTab user={user} />
+          <OverviewTab
+            user={user}
+            effectiveEntitlements={effectiveEntitlements}
+          />
         )}
         {activeTab === 'courses' && (
-          <CoursesTab entitledCourses={user.role === 'ADMIN' ? ALL_COURSES.map((c) => c.id) : (user as { entitledCourses?: string[] }).entitledCourses ?? []} />
+          <CoursesTab
+            entitledCourses={
+              user.role === 'ADMIN' ? ALL_COURSES.map((c) => c.id) : effectiveEntitlements
+            }
+          />
         )}
         {activeTab === 'messages' && (
           <MessagesTab />
@@ -136,11 +269,17 @@ export default function Dashboard() {
 
 // ── Overview Tab ─────────────────────────────────────────────────────────────
 
-function OverviewTab({ user }: { user: { email: string; role: string; entitledCourses?: string[] } }) {
+function OverviewTab({
+  user,
+  effectiveEntitlements,
+}: {
+  user: { email: string; role: string; entitledCourses?: string[] };
+  effectiveEntitlements: string[];
+}) {
   const freeCourses = ALL_COURSES.filter((c) => c.free);
   const entitledPaid = user.role === 'ADMIN'
     ? ALL_COURSES.filter((c) => !c.free)
-    : ALL_COURSES.filter((c) => !c.free && (user.entitledCourses ?? []).includes(c.id));
+    : ALL_COURSES.filter((c) => !c.free && effectiveEntitlements.includes(c.id));
 
   return (
     <div className="space-y-8">
