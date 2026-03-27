@@ -61,6 +61,7 @@ EOF
 # ----------------------------
 declare -A PORTS=(
   ["main"]="3000"
+  ["web"]="3001"
   ["learn-ai"]="3002"
   ["learn-chemistry"]="3005"
   ["learn-developer"]="3006"
@@ -75,6 +76,7 @@ declare -A PORTS=(
 # Workspace name for each app directory
 declare -A WORKSPACE_NAME=(
   ["main"]="main"
+  ["web"]="web"
   ["learn-ai"]="learn-ai"
   ["learn-chemistry"]="learn-chemistry"
   ["learn-developer"]="learn-developer"
@@ -88,6 +90,7 @@ declare -A WORKSPACE_NAME=(
 
 ORDER=(
   "main"
+  "web"
   "learn-ai"
   "learn-chemistry"
   "learn-developer"
@@ -102,6 +105,7 @@ ORDER=(
 # PM2 process names as defined in ecosystem.config.js.
 PM2_APP_NAMES=(
   "main"
+  "web"
   "learn-ai"
   "learn-chemistry"
   "learn-developer"
