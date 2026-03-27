@@ -44,11 +44,11 @@ export default function Navbar() {
   const links: NavLink[] = [
     { label: 'Home', href: `${MAIN}/` },
     { label: 'All Courses', href: `${MAIN}/#courses` },
-    { label: 'Skilling', href: `${MAIN}/skilling` },
+    { label: 'Newsletter - Skilling', href: `${MAIN}/skilling` },
     ...(isLoggedIn
       ? [
           { label: 'My Dashboard', href: `${MAIN}/dashboard` },
-          { label: 'My Certificates', href: `${MAIN}/certificates` },
+          { label: 'Certificates', href: `${MAIN}/certificates` },
         ]
       : [
           { label: 'Register', href: `${MAIN}/register`, accent: 'auth' as const },
@@ -84,7 +84,23 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
-          <a href={`${MAIN}/`} className="flex items-center gap-1 shrink-0" aria-label="iiskills.in home">
+          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills.in and aienter.in home">
+            {/* iiskills logo */}
+            <img
+              src={`${MAIN}/images/iiskills.png`}
+              alt="iiskills.in"
+              className="h-8 w-8 rounded-sm object-contain"
+              width={32}
+              height={32}
+            />
+            {/* aienter logo */}
+            <img
+              src={`${MAIN}/images/aienter-favicon.png`}
+              alt="aienter.in"
+              className="h-8 w-8 rounded-sm object-contain"
+              width={32}
+              height={32}
+            />
             <span className="text-primary font-extrabold text-xl tracking-tight">iiskills</span>
             <span className="text-gray-400 font-semibold text-base">.in</span>
           </a>

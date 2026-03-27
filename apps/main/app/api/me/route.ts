@@ -32,7 +32,7 @@ export async function GET(): Promise<NextResponse> {
           role: 'ADMIN',
           unrestricted: true,
           bypassPaywall: true,
-          email: 'admin@iiskills.in',
+          email: '',
         };
         return NextResponse.json({ user });
       }

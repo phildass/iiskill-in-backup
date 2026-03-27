@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Mathematics',
+  title: 'iiskills — Mathematics | Skilling India',
   description: 'From algebra and calculus to statistics, probability, and number theory.',
 };
 

@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Web Development',
+  title: 'iiskills — Web Development | Skilling India',
   description: 'Build modern web apps with HTML, CSS, JavaScript, and the latest frameworks.',
 };
 

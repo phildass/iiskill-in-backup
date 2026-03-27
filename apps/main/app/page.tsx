@@ -85,11 +85,11 @@ export default function HomePage() {
     <main>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId="main" className="h-[70vh] md:h-[80vh] lg:h-[90vh]" noOverlay>
-        <div className="text-center text-blue-600 space-y-6 max-w-5xl mx-auto mt-20">
-          <h1 className="text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
+        <div className="text-center text-blue-600 space-y-6 max-w-5xl mx-auto mt-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
             Democratizing Education for Every Indian
           </h1>
-          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md">
+          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md mt-16">
             Affordable professional skills • No barriers • Accessible online • Contributing to
             Viksit Bharat
           </p>
@@ -347,7 +347,50 @@ export default function HomePage() {
       {/* ── Footer ───────────────────────────────────────────── */}
       <footer className="border-t border-slate-200 bg-white py-8 px-8 text-center text-sm text-charcoal/50">
         <p className="mb-2">
-          If you have any issues, go to your dashboard and raise a ticket. We will revert as soon as possible.
+          If you have any issues, go to your dashboard and raise a ticket, or email us at{' '}
+          <a
+            href="mailto:support@iiskills.in"
+            className="text-blue-600 hover:underline"
+          >
+            support@iiskills.in
+          </a>
+          . We will revert as soon as possible.
+        </p>
+        <p className="mb-2 flex items-center justify-center gap-3 flex-wrap">
+          <a
+            href="https://iiskills.in"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            iiskills.in
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://aienter.in"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+          >
+            aienter.in
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://www.linkedin.com/company/iiskills"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            LinkedIn
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://twitter.com/iiskills_in"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Twitter / X
+          </a>
         </p>
         <p>
           <Link href="/terms" className="hover:text-accent transition-colors">
