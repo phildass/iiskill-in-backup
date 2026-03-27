@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { Hero } from '@iiskills/ui';
+import { Hero, Footer } from '@iiskills/ui';
 
 const freeCourses = [
   {
@@ -85,11 +84,11 @@ export default function HomePage() {
     <main>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId="main" className="h-[70vh] md:h-[80vh] lg:h-[90vh]" noOverlay>
-        <div className="text-center text-blue-600 space-y-6 max-w-5xl mx-auto mt-20">
-          <h1 className="text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
+        <div className="text-center text-blue-600 space-y-6 max-w-5xl mx-auto mt-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
             Democratizing Education for Every Indian
           </h1>
-          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md">
+          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md mt-16">
             Affordable professional skills • No barriers • Accessible online • Contributing to
             Viksit Bharat
           </p>
@@ -115,12 +114,12 @@ export default function HomePage() {
             >
               Login
             </a>
-            <Link
+            <a
               href="#courses"
               className="inline-block bg-purple-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-purple-700 transition-all duration-200 text-center text-base sm:text-lg min-w-[240px] shadow-lg"
             >
               📱 Browse All Courses
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -345,18 +344,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Footer ───────────────────────────────────────────── */}
-      <footer className="border-t border-slate-200 bg-white py-8 px-8 text-center text-sm text-charcoal/50">
-        <p className="mb-2">
-          If you have any issues, go to your dashboard and raise a ticket. We will revert as soon as possible.
-        </p>
-        <p>
-          <Link href="/terms" className="hover:text-accent transition-colors">
-            Terms &amp; Conditions
-          </Link>
-          {' · '}
-          <span>&copy; {new Date().getFullYear()} iiskills. All rights reserved.</span>
-        </p>
-      </footer>
+      <Footer appId="main" />
     </main>
   );
 }

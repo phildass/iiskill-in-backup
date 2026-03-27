@@ -5,8 +5,9 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills',
+  title: 'iiskills — Skilling India',
   description: 'iiskills learning platform',
+  manifest: '/manifest.json',
 };
 
 /**

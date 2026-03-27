@@ -1,0 +1,25 @@
+{
+  "name": "iiskills — Chemistry | Skilling India",
+  "short_name": "Learn Chem",
+  "description": "Explore atomic theory, chemical reactions, and molecular science in depth.",
+  "start_url": "https://learn-chemistry.iiskills.in/",
+  "scope": "https://learn-chemistry.iiskills.in/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://iiskills.in/manifest.json"
+    }
+  ]
+}

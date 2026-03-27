@@ -1,0 +1,25 @@
+{
+  "name": "iiskills — Geography | Skilling India",
+  "short_name": "Learn Geo",
+  "description": "Discover Earth's landscapes, climates, and human settlements.",
+  "start_url": "https://learn-geography.iiskills.in/",
+  "scope": "https://learn-geography.iiskills.in/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://iiskills.in/manifest.json"
+    }
+  ]
+}

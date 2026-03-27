@@ -1,0 +1,25 @@
+{
+  "name": "iiskills — Learn AI | Skilling India",
+  "short_name": "Learn AI",
+  "description": "Master AI, machine learning, and neural networks through 300 structured lessons.",
+  "start_url": "https://learn-ai.iiskills.in/",
+  "scope": "https://learn-ai.iiskills.in/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://iiskills.in/manifest.json"
+    }
+  ]
+}

@@ -5,8 +5,9 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Artificial Intelligence',
+  title: 'iiskills — Artificial Intelligence | Skilling India',
   description: 'Master AI, machine learning, and neural networks through 300 structured lessons.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
