@@ -163,6 +163,19 @@ for app in "${ORDER[@]}"; do
   NODE_ENV="${NODE_ENV}" yarn workspace "${ws}" run build
 done
 
+log "Symlinking each app's static assets to /var/www/html/_next/static/<app>"
+sudo_if_needed mkdir -p /var/www/html/_next/static
+for app in "${ORDER[@]}"; do
+  static_src="${REPO_DIR}/apps/${app}/.next/static"
+  static_dst="/var/www/html/_next/static/${app}"
+  if [[ -d "${static_src}" ]]; then
+    sudo_if_needed ln -sfn "${static_src}" "${static_dst}"
+    log "  Linked ${static_src} → ${static_dst}"
+  else
+    log "  Skipping ${app}: ${static_src} not found (app may not produce .next/static)"
+  fi
+done
+
 log "Start all PM2 apps via ecosystem.config.js (standalone server.js, fixed ports)"
 # ecosystem.config.js defines:
 #   script: .next/standalone/server.js   (standalone build)
