@@ -61,6 +61,7 @@ function app({ name, port, dir }) {
 module.exports = {
   apps: [
     app({ name: 'main',             port: 3000, dir: 'main'            }),
+    app({ name: 'web',              port: 3001, dir: 'web'             }),
     app({ name: 'learn-ai',         port: 3002, dir: 'learn-ai'        }),
     app({ name: 'learn-chemistry',  port: 3005, dir: 'learn-chemistry' }),
     app({ name: 'learn-developer',  port: 3006, dir: 'learn-developer' }),
