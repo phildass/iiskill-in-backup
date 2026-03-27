@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Chemistry',
+  title: 'iiskills — Chemistry | Skilling India',
   description: 'Explore atomic theory, chemical reactions, and molecular science in depth.',
 };
 

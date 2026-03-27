@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Geography',
+  title: 'iiskills — Geography | Skilling India',
   description: "Discover Earth's landscapes, climates, and human settlements.",
 };
 

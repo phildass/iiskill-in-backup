@@ -6,17 +6,28 @@ import { COURSE_CATALOG } from '@/app/lib/razorpay';
 /** All payment traffic is routed through aienter.in. */
 const AIENTER_CHECKOUT = 'https://aienter.in/checkout';
 
+/** Expected shape of the POST request body. */
+interface CheckoutBody {
+  /** Preferred field — the course identifier (e.g. 'learn-ai'). */
+  courseId?: string;
+  /** Legacy alias for courseId — accepted for backward compatibility. */
+  appId?: string;
+  /** URL to return to after payment (forwarded to aienter.in). */
+  returnUrl?: string;
+}
+
 /**
  * POST /api/checkout
  *
- * Authenticates the user, validates the courseId, then returns a redirect
- * URL pointing to the centralised aienter.in checkout.
+ * Authenticates the user, validates the courseId, then immediately returns
+ * { url } pointing to the centralised aienter.in checkout so the frontend
+ * can perform an instant window.location.href redirect without any DB write.
  *
  * Payment capture and entitlement grants are handled exclusively by the
  * Razorpay webhook at https://aienter.in/api/webhooks/razorpay, which writes
  * to the shared Supabase database.
  *
- * Response: { redirectUrl: string }
+ * Response: { url: string }
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -43,14 +54,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  let body: { appId?: string; courseId?: string; returnUrl?: string };
+  let body: CheckoutBody;
   try {
-    body = await req.json();
+    body = await req.json() as CheckoutBody;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  // Accept either appId (legacy) or courseId
+  // Accept courseId as primary; fall back to legacy appId field
   const courseId = body.courseId ?? body.appId ?? '';
   const { returnUrl } = body;
 
@@ -58,7 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Invalid or unsupported courseId' }, { status: 400 });
   }
 
-  // Build the aienter.in checkout URL
+  // Build the aienter.in checkout URL — no DB write; latency-free
   const params = new URLSearchParams({
     source: 'iiskills',
     courseId,
@@ -66,6 +77,5 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     ...(returnUrl ? { returnUrl } : {}),
   });
 
-  const redirectUrl = `${AIENTER_CHECKOUT}?${params.toString()}`;
-  return NextResponse.json({ redirectUrl });
+  return NextResponse.json({ url: `${AIENTER_CHECKOUT}?${params.toString()}` });
 }

@@ -5,14 +5,14 @@ import { useSearchParams } from 'next/navigation';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
-  const appId = searchParams.get('appId') ?? searchParams.get('courseId') ?? '';
+  const courseId = searchParams.get('courseId') ?? searchParams.get('appId') ?? '';
   const returnUrl = searchParams.get('returnUrl') ?? '/dashboard';
 
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Obtain the aienter.in redirect URL from the server and navigate there
+  // Obtain the aienter.in URL from the server and navigate there instantly
   useEffect(() => {
-    if (!appId) {
+    if (!courseId) {
       setErrorMsg('Missing courseId parameter.');
       return;
     }
@@ -21,12 +21,12 @@ function CheckoutContent() {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ courseId: appId, returnUrl }),
+      body: JSON.stringify({ courseId, returnUrl }),
     })
       .then(async (res) => {
         if (res.status === 401) {
           window.location.href = `/login?returnUrl=${encodeURIComponent(
-            `/checkout?appId=${appId}&returnUrl=${returnUrl}`,
+            `/checkout?courseId=${courseId}&returnUrl=${returnUrl}`,
           )}`;
           return;
         }
@@ -36,15 +36,15 @@ function CheckoutContent() {
         }
         return res.json();
       })
-      .then((data?: { redirectUrl?: string }) => {
-        if (data?.redirectUrl) {
-          window.location.href = data.redirectUrl;
+      .then((data?: { url?: string }) => {
+        if (data?.url) {
+          window.location.href = data.url;
         }
       })
       .catch((err: Error) => {
         setErrorMsg(err.message);
       });
-  }, [appId, returnUrl]);
+  }, [courseId, returnUrl]);
 
   if (errorMsg) {
     return (

@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Business Management',
+  title: 'iiskills — Business Management | Skilling India',
   description: 'Learn leadership, strategy, operations, and organisational skills.',
 };
 

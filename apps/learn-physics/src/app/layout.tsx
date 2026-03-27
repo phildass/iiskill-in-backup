@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Physics',
+  title: 'iiskills — Physics | Skilling India',
   description: 'Understand mechanics, thermodynamics, electromagnetism, and quantum theory.',
 };
 

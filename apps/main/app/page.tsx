@@ -360,6 +360,8 @@ export default function HomePage() {
           <a
             href="https://iiskills.in"
             className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
           >
             iiskills.in
           </a>

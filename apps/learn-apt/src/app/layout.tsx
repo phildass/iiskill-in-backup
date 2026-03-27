@@ -5,7 +5,7 @@ import { Navbar } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'iiskills — Aptitude',
+  title: 'iiskills — Aptitude | Skilling India',
   description: 'Sharpen reasoning, quantitative, and verbal aptitude skills for competitive exams.',
 };
 

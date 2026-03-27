@@ -84,7 +84,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
-          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills.in home">
+          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills.in and aienter.in home">
             {/* iiskills logo */}
             <img
               src={`${MAIN}/images/iiskills.png`}
