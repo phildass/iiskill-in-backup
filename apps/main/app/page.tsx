@@ -347,7 +347,48 @@ export default function HomePage() {
       {/* ── Footer ───────────────────────────────────────────── */}
       <footer className="border-t border-slate-200 bg-white py-8 px-8 text-center text-sm text-charcoal/50">
         <p className="mb-2">
-          If you have any issues, go to your dashboard and raise a ticket. We will revert as soon as possible.
+          If you have any issues, go to your dashboard and raise a ticket, or email us at{' '}
+          <a
+            href="mailto:support@iiskills.in"
+            className="text-blue-600 hover:underline"
+          >
+            support@iiskills.in
+          </a>
+          . We will revert as soon as possible.
+        </p>
+        <p className="mb-2 flex items-center justify-center gap-3 flex-wrap">
+          <a
+            href="https://iiskills.in"
+            className="hover:text-blue-600 transition-colors"
+          >
+            iiskills.in
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://aienter.in"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+          >
+            aienter.in
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://www.linkedin.com/company/iiskills"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            LinkedIn
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://twitter.com/iiskills_in"
+            className="hover:text-blue-600 transition-colors"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Twitter / X
+          </a>
         </p>
         <p>
           <Link href="/terms" className="hover:text-accent transition-colors">
