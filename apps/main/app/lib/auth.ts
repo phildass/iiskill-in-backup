@@ -47,7 +47,7 @@ export async function getRequestUser(): Promise<RequestUser | null> {
     if (sessionCookie?.value === deriveSessionToken(adminPassword)) {
       return {
         userId: 'admin',
-        email: 'admin@iiskills.in',
+        email: '',
         isAdmin: true,
         isBanned: false,
         isPaidUser: false,
