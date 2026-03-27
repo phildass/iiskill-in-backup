@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import Hero from './HeroManager';
+import Footer from './Footer';
 import { useUser } from '@iiskills/hooks';
 
 const LEVELS = [
@@ -104,6 +105,7 @@ export default function TriLevelLandingPage({
   const sampleLessonUrl = `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
 
   return (
+    <>
     <main className="min-h-screen">
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId={appId} noOverlay className="h-[70vh] md:h-[80vh] lg:h-[90vh]">
@@ -244,5 +246,7 @@ export default function TriLevelLandingPage({
         </section>
       )}
     </main>
+    <Footer appId={appId} />
+    </>
   );
 }

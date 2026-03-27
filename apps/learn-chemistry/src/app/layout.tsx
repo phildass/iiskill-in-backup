@@ -7,6 +7,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: 'iiskills — Chemistry | Skilling India',
   description: 'Explore atomic theory, chemical reactions, and molecular science in depth.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

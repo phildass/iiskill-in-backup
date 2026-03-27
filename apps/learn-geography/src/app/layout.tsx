@@ -7,6 +7,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: 'iiskills — Geography | Skilling India',
   description: "Discover Earth's landscapes, climates, and human settlements.",
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

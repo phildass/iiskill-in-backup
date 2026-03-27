@@ -7,6 +7,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: 'iiskills — Business Management | Skilling India',
   description: 'Learn leadership, strategy, operations, and organisational skills.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

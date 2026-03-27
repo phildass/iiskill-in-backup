@@ -7,6 +7,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: 'iiskills — Aptitude | Skilling India',
   description: 'Sharpen reasoning, quantitative, and verbal aptitude skills for competitive exams.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

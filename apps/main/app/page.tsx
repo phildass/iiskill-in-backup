@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { Hero } from '@iiskills/ui';
+import { Hero, Footer } from '@iiskills/ui';
 
 const freeCourses = [
   {
@@ -115,12 +114,12 @@ export default function HomePage() {
             >
               Login
             </a>
-            <Link
+            <a
               href="#courses"
               className="inline-block bg-purple-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-purple-700 transition-all duration-200 text-center text-base sm:text-lg min-w-[240px] shadow-lg"
             >
               📱 Browse All Courses
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -345,61 +344,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Footer ───────────────────────────────────────────── */}
-      <footer className="border-t border-slate-200 bg-white py-8 px-8 text-center text-sm text-charcoal/50">
-        <p className="mb-2">
-          If you have any issues, go to your dashboard and raise a ticket, or email us at{' '}
-          <a
-            href="mailto:support@iiskills.in"
-            className="text-blue-600 hover:underline"
-          >
-            support@iiskills.in
-          </a>
-          . We will revert as soon as possible.
-        </p>
-        <p className="mb-2 flex items-center justify-center gap-3 flex-wrap">
-          <a
-            href="https://iiskills.in"
-            className="hover:text-blue-600 transition-colors"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            iiskills.in
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://aienter.in"
-            className="hover:text-blue-600 transition-colors"
-            rel="noopener noreferrer"
-          >
-            aienter.in
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://www.linkedin.com/company/iiskills"
-            className="hover:text-blue-600 transition-colors"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            LinkedIn
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://twitter.com/iiskills_in"
-            className="hover:text-blue-600 transition-colors"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Twitter / X
-          </a>
-        </p>
-        <p>
-          <Link href="/terms" className="hover:text-accent transition-colors">
-            Terms &amp; Conditions
-          </Link>
-          {' · '}
-          <span>&copy; {new Date().getFullYear()} iiskills. All rights reserved.</span>
-        </p>
-      </footer>
+      <Footer appId="main" />
     </main>
   );
 }

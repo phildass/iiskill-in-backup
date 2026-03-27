@@ -7,6 +7,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: 'iiskills — Mathematics | Skilling India',
   description: 'From algebra and calculus to statistics, probability, and number theory.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

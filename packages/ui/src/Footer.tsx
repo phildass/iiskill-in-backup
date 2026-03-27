@@ -31,6 +31,10 @@ const APP_NAMES: Record<string, string> = {
 };
 
 // ── PWA install button ────────────────────────────────────────────────────────
+/**
+ * BeforeInstallPromptEvent — browser's PWA install-prompt event.
+ * Not yet in the TypeScript lib types; typed here for the install button logic.
+ */
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -151,9 +155,6 @@ export default function Footer({ appId }: FooterProps) {
           <InstallButton label="Download iiskills Suite" isSuite />
           {!isMain && (
             <InstallButton label={`Download ${currentAppName}`} />
-          )}
-          {isMain && (
-            <InstallButton label="Download iiskills Suite" />
           )}
         </div>
 

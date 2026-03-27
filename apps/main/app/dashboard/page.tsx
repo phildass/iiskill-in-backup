@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useUser } from '@iiskills/hooks';
@@ -28,7 +28,8 @@ const ALL_COURSES = [
   { id: 'learn-developer', name: 'Learn Developer', emoji: '💻', url: 'https://learn-developer.iiskills.in', free: false },
 ];
 
-// ── Pure-CSS confetti (no external library, $0 cost) ─────────────────────────
+/** Duration (ms) to display the confetti burst and payment banner. */
+const CONFETTI_DURATION_MS = 3000;
 function ConfettiBurst() {
   const COLOURS = ['#2563eb', '#16a34a', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
   const pieces = Array.from({ length: 48 }, (_, i) => ({
@@ -85,8 +86,8 @@ function PaymentSuccessBanner({ onDismiss }: { onDismiss: () => void }) {
   );
 }
 
-// ── Dashboard page ────────────────────────────────────────────────────────────
-export default function Dashboard() {
+// ── Dashboard page (inner — needs Suspense because of useSearchParams) ────────
+function DashboardContent() {
   const { user, loading } = useUser();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
@@ -105,7 +106,7 @@ export default function Dashboard() {
       url.searchParams.delete('payment');
       window.history.replaceState({}, '', url.toString());
       // Auto-dismiss confetti after 3 s
-      setTimeout(() => setShowConfetti(false), 3000);
+      setTimeout(() => setShowConfetti(false), CONFETTI_DURATION_MS);
     }
   }, [searchParams]);
 
@@ -264,6 +265,21 @@ export default function Dashboard() {
         )}
       </div>
     </div>
+  );
+}
+
+// ── Suspense wrapper (required for useSearchParams in Next.js App Router) ─────
+export default function Dashboard() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-lg text-gray-500">Loading…</div>
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }
 

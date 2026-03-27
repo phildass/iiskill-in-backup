@@ -27,7 +27,8 @@ function courseName(appId: string): string {
   return COURSE_NAMES[appId] ?? appId;
 }
 
-// ── Toast UI ─────────────────────────────────────────────────────────────────
+/** Auto-dismiss duration for toast notifications (ms). */
+const TOAST_AUTO_DISMISS_MS = 8000;
 function ToastContainer({ toasts, onDismiss }: {
   toasts: Toast[];
   onDismiss: (id: string) => void;
@@ -79,7 +80,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { ...t, id }]);
     // Auto-dismiss after 8 s
-    setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), 8000);
+    setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), TOAST_AUTO_DISMISS_MS);
 
     // Mirror to browser Notification API when the window is not focused
     if (
