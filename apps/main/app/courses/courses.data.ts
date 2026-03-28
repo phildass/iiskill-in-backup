@@ -101,10 +101,58 @@ export const LIVE_COURSES = [
   },
 ] as const;
 
-/** Upcoming courses — rendered as "Coming Soon", no live link. */
+/**
+ * UPCOMING_COURSES — courses "coming soon", no live subdomain yet.
+ * Order and names are consistent with the endbackup reference
+ * (phildass/iiskills-cloud /endbackup/apps/main/pages/courses.js).
+ * Courses in the HIDDEN_COURSE_NAMES list in endbackup are excluded.
+ */
 export const UPCOMING_COURSES = [
-  { id: 'learn-english', name: 'Learn English', emoji: '📖', tagline: 'Grammar, Writing & Communication Skills' },
-  { id: 'learn-finance', name: 'Learn Finance', emoji: '💰', tagline: 'Accounting, Investing & Financial Planning' },
-  { id: 'learn-history', name: 'Learn History', emoji: '🏛️', tagline: 'World History, Civilisations & Events' },
-  { id: 'learn-biology', name: 'Learn Biology', emoji: '🧬', tagline: 'Cell Biology, Genetics & Ecosystems' },
+  // Professional / Business
+  { id: 'learn-data-science',     name: 'Learn Data Science',                         emoji: '📊', tagline: 'Statistics, Machine Learning & Data Visualisation' },
+  { id: 'learn-leadership',       name: 'Learn Leadership',                            emoji: '👑', tagline: 'Vision, Strategy & Inspiring Teams' },
+  { id: 'learn-english',          name: 'Learn English',                               emoji: '🗣️', tagline: 'Grammar, Writing & Communication Skills' },
+  { id: 'learn-etiquette',        name: 'Learn Etiquette',                             emoji: '🤝', tagline: 'Professional Manners & Social Skills' },
+  { id: 'learn-investments',      name: 'Learn Investments',                           emoji: '📈', tagline: 'Stock Market, Portfolios & Wealth Building' },
+  { id: 'learn-journalism',       name: 'Learn Journalism',                            emoji: '📰', tagline: 'News Writing, Reporting & Media Storytelling' },
+  { id: 'learn-marketing',        name: 'Learn Marketing',                             emoji: '📢', tagline: 'Branding, Campaigns & Consumer Behaviour' },
+  { id: 'learn-sales',            name: 'Learn Sales',                                 emoji: '🛒', tagline: 'Techniques, Negotiation & Closing Deals' },
+  { id: 'learn-stock-broking',    name: 'Learn Stock Broking',                         emoji: '💹', tagline: 'Trading, Technical Analysis & Securities' },
+  // Personal Development / Books
+  { id: 'learn-winning',          name: 'Learn Winning – From the book',               emoji: '🏆', tagline: "Winner's Mindset, Goal Setting & Resilience" },
+  { id: 'learn-better-you',       name: 'Learn Becoming the Better You – From the book', emoji: '✨', tagline: 'Personal Growth, Habits & Self-Improvement' },
+  // Competitive Exams
+  { id: 'learn-jee',              name: 'Learn JEE',                                   emoji: '🔬', tagline: 'Engineering Entrance Exam Preparation' },
+  { id: 'learn-neet',             name: 'Learn NEET',                                  emoji: '🩺', tagline: 'Medical Entrance Exam Preparation' },
+  { id: 'learn-ias',              name: 'Learn IAS',                                   emoji: '🏛️', tagline: 'UPSC Civil Services Comprehensive Preparation' },
+  { id: 'banking-exams',          name: 'Banking Exams',                               emoji: '🏦', tagline: 'IBPS, SBI & Banking Sector Preparation' },
+  { id: 'railways-exam',          name: 'Railways Exam Preparation',                   emoji: '🚂', tagline: 'RRB & Railway Recruitment Exam Prep' },
+  // Communication & Soft Skills
+  { id: 'learn-public-speaking',  name: 'Learn Public Speaking',                       emoji: '🎤', tagline: 'Confidence, Delivery & Persuasion Skills' },
+  { id: 'personality-development',name: 'Personality Development',                     emoji: '🌟', tagline: 'Confidence, Communication & Professional Image' },
+  // Creative Design (UI/UX)
+  { id: 'figma-adobe-xd',         name: 'Figma/Adobe XD',                              emoji: '🎨', tagline: 'UI Prototyping & Design Tools' },
+  { id: 'ui-design',              name: 'UI Design',                                   emoji: '🖥️', tagline: 'Visual Design Principles & Interfaces' },
+  { id: 'ux-research',            name: 'UX Research',                                 emoji: '🔍', tagline: 'User Research, Testing & Experience Design' },
+  { id: 'graphic-design',         name: 'Graphic Design',                              emoji: '🖌️', tagline: 'Typography, Colour Theory & Visual Communication' },
+  // Lifestyle & Hobbies
+  { id: 'yoga-wellness',          name: 'Yoga and Wellness',                           emoji: '🧘', tagline: 'Mindfulness, Flexibility & Healthy Living' },
+  // Coding for Kids
+  { id: 'coding-basics',          name: 'Coding Basics (Scratch, Python)',             emoji: '👧', tagline: 'Fun Programming for Young Learners' },
+  // Full Stack / Software Development
+  { id: 'mern-stack',             name: 'MERN Stack Development',                      emoji: '⚡', tagline: 'MongoDB, Express, React & Node.js' },
+  { id: 'java-development',       name: 'Java Development',                            emoji: '☕', tagline: 'OOP, Spring & Enterprise Java Programming' },
+  { id: 'cloud-platforms',        name: 'Cloud Platforms (AWS, Azure, Google Cloud)',  emoji: '☁️', tagline: 'Cloud Architecture, Deployment & DevOps' },
+  // Digital Marketing
+  { id: 'seo',                    name: 'SEO (Search Engine Optimization)',             emoji: '🔎', tagline: 'Search Rankings, Keywords & Traffic Growth' },
+  { id: 'social-media-marketing', name: 'Social Media Marketing',                      emoji: '📱', tagline: 'Instagram, LinkedIn & Digital Campaigns' },
+  { id: 'email-marketing',        name: 'Email Marketing',                             emoji: '📧', tagline: 'Campaigns, Automation & Conversion Rates' },
+  // Cybersecurity
+  { id: 'network-security',       name: 'Network Security',                            emoji: '🛡️', tagline: 'Firewalls, VPNs & Cyber Defence' },
+  // Financial Technologies (FinTech)
+  { id: 'financial-modelling',    name: 'Financial Modelling',                         emoji: '💰', tagline: 'Excel, Valuation & Corporate Finance Models' },
+  { id: 'blockchain',             name: 'Blockchain Technology',                       emoji: '⛓️', tagline: 'Distributed Ledger, Smart Contracts & DeFi' },
+  { id: 'crypto',                 name: 'Cryptocurrency and Digital Assets',           emoji: '🪙', tagline: 'Bitcoin, Trading & Crypto Investment Strategies' },
+  // Sports
+  { id: 'cricket-know-all',       name: 'Cricket Know All',                            emoji: '🏏', tagline: 'Rules, Techniques, Strategy & Cricket History' },
 ] as const;

@@ -173,18 +173,14 @@ test('UserRow source shows My Dashboard link', () => {
   );
 });
 
-test('UserRow source shows Admin Panel link only for admin', () => {
+test('UserRow source does NOT include a duplicate Admin Panel link (Admin link lives in Navbar)', () => {
   const userRowSrc = readFileSync(
     path.join(REPO_ROOT, 'packages/ui/src/UserRow.tsx'),
     'utf-8',
   );
   assert.ok(
-    userRowSrc.includes('isAdmin'),
-    'UserRow must guard Admin Panel link with isAdmin',
-  );
-  assert.ok(
-    userRowSrc.includes('Admin Panel'),
-    'UserRow must include "Admin Panel" link for admin users',
+    !userRowSrc.includes('Admin Panel'),
+    'UserRow must NOT have an "Admin Panel" link — the single Admin link lives in Navbar to avoid duplication',
   );
 });
 

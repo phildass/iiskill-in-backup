@@ -19,8 +19,8 @@ export default function CoursesPage() {
       <header className="bg-primary text-white py-16 px-8 text-center">
         <h1 className="text-4xl font-bold mb-3">All Courses</h1>
         <p className="text-blue-100 text-lg max-w-2xl mx-auto">
-          {LIVE_COURSES.length} professional courses across science, technology, management, and
-          communication. 5 free, 4 paid — start learning today.
+          {LIVE_COURSES.length} professional courses live now — 5 free, 4 paid. 50+ more in
+          development.
         </p>
       </header>
 
@@ -100,7 +100,7 @@ export default function CoursesPage() {
             <span className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-sm font-bold px-4 py-1.5 rounded-full border border-amber-200">
               🚀 Coming Soon
             </span>
-            <span className="text-gray-500 text-sm">— More courses in development.</span>
+            <span className="text-gray-500 text-sm">— 50+ courses in development. Available over the coming months.</span>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">

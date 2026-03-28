@@ -132,7 +132,7 @@ export default function CertificatesPage() {
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-10 px-4">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl font-bold mb-1">🎓 My Certificates</h1>
-          <p className="text-blue-100">Your earned certificates from iiskills.in courses</p>
+          <p className="text-blue-100">Your earned certificates from iiskills courses</p>
         </div>
       </div>
 
