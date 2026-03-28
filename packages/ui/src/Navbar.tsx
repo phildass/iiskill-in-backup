@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { useUser } from '@iiskills/hooks';
 
-/** Absolute base URL for the main iiskills.in domain. */
+/** The exact text shown in the top marquee banner across all iiskills apps. */
+export const MARQUEE_TEXT =
+  '🚧 TEST SITE — For development and testing only. Do not make any payments. Data is raw and not guaranteed to be verified. 🚧';
+
 const MAIN = 'https://iiskills.in';
 
 interface NavLink {
@@ -43,8 +46,11 @@ export default function Navbar() {
   /** Build the ordered link list based on auth state. */
   const links: NavLink[] = [
     { label: 'Home', href: `${MAIN}/` },
-    { label: 'All Courses', href: `${MAIN}/#courses` },
-    { label: 'Newsletter - Skilling', href: `${MAIN}/skilling` },
+    { label: 'Courses', href: `${MAIN}/courses` },
+    { label: 'Certification', href: `${MAIN}/certification` },
+    { label: 'Newsletter', href: `${MAIN}/skilling` },
+    { label: 'About', href: `${MAIN}/about` },
+    { label: 'Terms', href: `${MAIN}/terms` },
     ...(isLoggedIn
       ? [
           { label: 'My Dashboard', href: `${MAIN}/dashboard` },
@@ -76,7 +82,7 @@ export default function Navbar() {
     return `block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-150`;
   };
 
-  const marqueeText = '🚧 TEST SITE — For development and testing only. Do not use real data. 🚧';
+  const marqueeText = MARQUEE_TEXT;
 
   return (
     <nav
