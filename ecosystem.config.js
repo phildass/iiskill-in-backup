@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // PM2 Ecosystem Configuration — iiskills.in monorepo
 //
-// All 11 Next.js apps running as standalone Node.js servers.
+// All 11 Next.js apps started via `next start` (standard .next build output).
 // Start / reload:
 //   pm2 start ecosystem.config.js
 //   pm2 reload ecosystem.config.js --update-env
@@ -15,8 +15,6 @@
 //   pm2 set pm2-logrotate:compress true
 //
 // ── Agent / automation boundaries ───────────────────────────────────────────
-// • DO NOT delete or overwrite apps/*/server.js — these are committed launchers
-//   that survive automated re-deploys and delegate to .next/standalone/server.js
 // • DO NOT run `pm2 delete all` — aienter.in (PM2 ID 1) must remain live
 //   Use targeted stop/reload per app name as deploy-all.sh does
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,21 +22,20 @@
 const DEPLOY_PATH = process.env.DEPLOY_PATH || '/srv/iiskills-in';
 const LOG_DIR     = '/var/log/pm2';
 
-/** Build a process entry for a Next.js standalone app. */
+/** Build a process entry for a Next.js app. */
 function app({ name, port, dir }) {
   return {
     name,
-    // Point to the committed launcher (apps/{dir}/server.js) rather than
-    // directly to the build artefact (.next/standalone/server.js).
-    // The launcher is git-tracked and survives automated re-deploys;
-    // it simply require()s .next/standalone/server.js at runtime.
-    script: `${DEPLOY_PATH}/apps/${dir}/server.js`,
+    // Use `next start` as the runtime — no standalone build artefacts required.
+    // The path is relative to cwd; deploy-all.sh symlinks apps/{dir}/node_modules
+    // → root node_modules so this resolves to the root-installed Next.js binary.
+    script: 'node_modules/next/dist/bin/next',
+    args: `start -p ${port}`,
     cwd: `${DEPLOY_PATH}/apps/${dir}`,
 
-    // Next.js standalone reads PORT from env
     env: {
       NODE_ENV: 'production',
-      PORT: String(port),
+      // Bind to loopback only; nginx reverse-proxies from the public interface.
       HOSTNAME: '127.0.0.1',
     },
 
@@ -53,8 +50,6 @@ function app({ name, port, dir }) {
 
     // Graceful shutdown: give Next.js 10 s to drain in-flight requests
     kill_timeout: 10000,
-    wait_ready: true,
-    listen_timeout: 15000,
 
     // Structured logging
     out_file: `${LOG_DIR}/${name}-out.log`,

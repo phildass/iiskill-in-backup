@@ -9,7 +9,7 @@ IFS=$'\n\t'
 # - DISABLES nginx sites for iiskills.in by removing symlinks from sites-enabled ONLY
 # - Yarn install at repo root
 # - Builds apps via yarn workspaces (from repo root)
-# - Starts PM2 apps via ecosystem.config.js (standalone server.js, fixed ports)
+# - Starts PM2 apps via ecosystem.config.js (next start, fixed ports)
 # - Saves PM2 process list (assumes pm2 startup already set)
 # ============================================================
 
