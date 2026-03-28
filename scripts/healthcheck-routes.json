@@ -25,7 +25,22 @@
     { "host": "https://learn-math.iiskills.in",       "path": "/", "desc": "Learn Math home"        },
     { "host": "https://learn-physics.iiskills.in",    "path": "/", "desc": "Learn Physics home"     },
     { "host": "https://learn-pr.iiskills.in",         "path": "/", "desc": "Learn PR home"          },
-    { "host": "https://learn-apt.iiskills.in",        "path": "/", "desc": "Learn Aptitude home"    }
+    { "host": "https://learn-apt.iiskills.in",        "path": "/", "desc": "Learn Aptitude home"    },
+    { "host": "https://learn-ai.iiskills.in",         "path": "/sample", "desc": "Learn AI sample lesson"    },
+    { "host": "https://learn-chemistry.iiskills.in",  "path": "/sample", "desc": "Learn Chemistry sample lesson" },
+    { "host": "https://learn-chemistry.iiskills.in",  "path": "/curriculum", "desc": "Learn Chemistry curriculum" },
+    { "host": "https://learn-developer.iiskills.in",  "path": "/sample", "desc": "Learn Developer sample lesson" },
+    { "host": "https://learn-developer.iiskills.in",  "path": "/curriculum", "desc": "Learn Developer curriculum" },
+    { "host": "https://learn-geography.iiskills.in",  "path": "/sample", "desc": "Learn Geography sample lesson" },
+    { "host": "https://learn-geography.iiskills.in",  "path": "/curriculum", "desc": "Learn Geography curriculum" },
+    { "host": "https://learn-management.iiskills.in", "path": "/sample", "desc": "Learn Management sample lesson" },
+    { "host": "https://learn-management.iiskills.in", "path": "/curriculum", "desc": "Learn Management curriculum" },
+    { "host": "https://learn-math.iiskills.in",       "path": "/sample", "desc": "Learn Math sample lesson"   },
+    { "host": "https://learn-math.iiskills.in",       "path": "/curriculum", "desc": "Learn Math curriculum"   },
+    { "host": "https://learn-physics.iiskills.in",    "path": "/sample", "desc": "Learn Physics sample lesson" },
+    { "host": "https://learn-physics.iiskills.in",    "path": "/curriculum", "desc": "Learn Physics curriculum" },
+    { "host": "https://learn-pr.iiskills.in",         "path": "/sample", "desc": "Learn PR sample lesson"     },
+    { "host": "https://learn-pr.iiskills.in",         "path": "/curriculum", "desc": "Learn PR curriculum"     }
   ],
   "fail_on": [
     "HTTP status >= 500",

@@ -378,3 +378,67 @@ else
   echo "   Backup saved: ${BACKUP_DIR}"
 fi
 
+# ── ROUTE SMOKE CHECKS ────────────────────────────────────────────────────────
+# Verify key user-facing routes return HTTP 200 and do not contain
+# known error patterns. Run only when ALL preflight checks passed to avoid
+# wasting time on an unhealthy cluster.
+#
+# Checks the following route categories per course app:
+#   /sample       — free-preview sample lesson (always accessible, no paywall)
+#   /curriculum   — full lesson listing (where available)
+#
+# Add /api/payment/initiate and /continue routes as POST checks if a tool
+# capable of authenticated POST requests is available (curl with cookie auth).
+if [[ "${PREFLIGHT_PASS}" -eq 1 ]]; then
+  log "Route smoke checks (public routes on deployed subdomains)"
+
+  SMOKE_PASS=1
+  declare -A SMOKE_ROUTES=(
+    # Sample lessons — always accessible without login
+    ["learn-ai/sample"]="https://learn-ai.iiskills.in/sample"
+    ["learn-chemistry/sample"]="https://learn-chemistry.iiskills.in/sample"
+    ["learn-developer/sample"]="https://learn-developer.iiskills.in/sample"
+    ["learn-geography/sample"]="https://learn-geography.iiskills.in/sample"
+    ["learn-management/sample"]="https://learn-management.iiskills.in/sample"
+    ["learn-math/sample"]="https://learn-math.iiskills.in/sample"
+    ["learn-physics/sample"]="https://learn-physics.iiskills.in/sample"
+    ["learn-pr/sample"]="https://learn-pr.iiskills.in/sample"
+    # Curriculum pages — lesson listings
+    ["learn-chemistry/curriculum"]="https://learn-chemistry.iiskills.in/curriculum"
+    ["learn-developer/curriculum"]="https://learn-developer.iiskills.in/curriculum"
+    ["learn-geography/curriculum"]="https://learn-geography.iiskills.in/curriculum"
+    ["learn-management/curriculum"]="https://learn-management.iiskills.in/curriculum"
+    ["learn-math/curriculum"]="https://learn-math.iiskills.in/curriculum"
+    ["learn-physics/curriculum"]="https://learn-physics.iiskills.in/curriculum"
+    ["learn-pr/curriculum"]="https://learn-pr.iiskills.in/curriculum"
+    # Main site live course routes
+    ["main/courses"]="https://iiskills.in/courses"
+  )
+
+  for route_key in "${!SMOKE_ROUTES[@]}"; do
+    url="${SMOKE_ROUTES[$route_key]}"
+    http_code=$(curl -s -o /tmp/smoke_body.html -w "%{http_code}" --max-time 10 "${url}" 2>/dev/null || echo "000")
+    if [[ "${http_code}" == "200" ]] && ! grep -q "Application error\|client-side exception" /tmp/smoke_body.html 2>/dev/null; then
+      log "  ✅  ${route_key} → ${http_code}"
+    elif [[ "${http_code}" == "200" ]]; then
+      log "  ⚠️  ${route_key} → HTTP 200 but body contains error string"
+      SMOKE_PASS=0
+    else
+      log "  ❌  ${route_key} → ${http_code} (expected 200)"
+      SMOKE_PASS=0
+    fi
+  done
+  rm -f /tmp/smoke_body.html
+
+  if [[ "${SMOKE_PASS}" -eq 0 ]]; then
+    echo ""
+    echo "⚠️  WARNING: Some route smoke checks failed."
+    echo "   Check nginx logs and pm2 logs for the affected apps."
+  else
+    echo ""
+    echo "✅  All route smoke checks passed."
+  fi
+else
+  log "Skipping route smoke checks — preflight health checks did not all pass."
+fi
+

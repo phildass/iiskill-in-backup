@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Hero, Footer } from '@iiskills/ui';
+import AppLinksBar from '@/app/components/AppLinksBar';
 
 const freeCourses = [
   {
@@ -82,6 +83,9 @@ export default function HomePage() {
 
   return (
     <main>
+      {/* ── App Links Bar — placed above the Hero ────────────── */}
+      <AppLinksBar />
+
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId="main" className="h-[70vh] md:h-[80vh] lg:h-[90vh]" noOverlay>
         <div className="text-center text-blue-800 space-y-6 max-w-5xl mx-auto mt-20">

@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { LIVE_COURSES } from '../app/courses/page.js';
+import { LIVE_COURSES } from '../app/courses/courses.data.js';
 
 // Load healthcheck routes relative to this file
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

@@ -53,13 +53,16 @@ export default function Navbar() {
     { label: 'Terms', href: `${MAIN}/terms` },
     ...(isLoggedIn
       ? [
-          { label: 'My Dashboard', href: `${MAIN}/dashboard` },
+          // "My Dashboard" lives in the UserRow below the navbar — not here.
           { label: 'Certificates', href: `${MAIN}/certificates` },
         ]
       : [
           { label: 'Register', href: `${MAIN}/register`, accent: 'auth' as const },
           { label: 'Login', href: `${MAIN}/login`, accent: 'auth' as const },
         ]),
+    // Admin link: conditional on real auth state — never shown to non-admins.
+    // "My Dashboard" and "Admin Panel" shortcuts also live in UserRow; the
+    // Admin nav link here is kept for direct navigation without scrolling.
     ...(isAdmin ? [{ label: 'Admin', href: `${MAIN}/admin`, accent: 'admin' as const }] : []),
   ];
 
