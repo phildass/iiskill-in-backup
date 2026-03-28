@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: 'iiskills — Skilling India',
   description: '2,400 structured lessons across 8 disciplines plus Aptitude training.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/images/iiskills.png',
+    shortcut: '/images/iiskills.png',
+    apple: '/images/iiskills.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
