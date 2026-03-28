@@ -50,7 +50,10 @@ export function CertificateLive() {
           setCert(data.certificates[0]);
         }
       })
-      .catch(() => {/* silently degrade to preview */})
+      .catch((err: unknown) => {
+        console.error('[CertificateLive] Failed to fetch certificates:', err);
+        /* silently degrade to preview */
+      })
       .finally(() => { if (!cancelled) setFetching(false); });
 
     return () => { cancelled = true; };
