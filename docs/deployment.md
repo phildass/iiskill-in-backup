@@ -42,17 +42,68 @@ Each app's `apps/<name>/.env.production` contains non-secret public config:
 | `SUPABASE_AUTH_REDIRECT_URL` | Yes | `https://iiskills.in/auth/callback` |
 | `NODE_ENV` | Yes | `production` |
 
-### NOT committed (secret, on VPS): `.env.production.local`
-Create this file in each app directory on the VPS. **Never commit to git.**
+### Production secrets: `/srv/skills.env` (on VPS only — never commit)
 
-| Variable | Required By | Description |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | All apps | Supabase anonymous/public API key |
-| `SUPABASE_SERVICE_ROLE_KEY` | `apps/main` API routes | Supabase service role key (admin) |
-| `ADMIN_PASSWORD` | `apps/main` | Admin panel password |
-| `RAZORPAY_KEY_ID` | `apps/main` | Razorpay payment key |
-| `RAZORPAY_KEY_SECRET` | `apps/main` | Razorpay secret key |
-| `RAZORPAY_WEBHOOK_SECRET` | `apps/main` | Razorpay webhook verification secret |
+All server-only secrets live in a single file on the VPS: **`/srv/skills.env`**.
+
+```
+# /srv/skills.env — on VPS only, chmod 600
+ADMIN_PASSWORD=your-strong-admin-password
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+PAYMENT_TOKEN_SECRET=your-payment-token-secret
+RAZORPAY_KEY_ID=your-razorpay-key-id
+RAZORPAY_KEY_SECRET=your-razorpay-key-secret
+RAZORPAY_WEBHOOK_SECRET=your-webhook-secret
+```
+
+Setup:
+```bash
+# Create once on the VPS — never inside the git repo directory
+sudo -u deploy bash -c 'cat > /srv/skills.env <<EOF
+ADMIN_PASSWORD=...
+SUPABASE_SERVICE_ROLE_KEY=...
+PAYMENT_TOKEN_SECRET=...
+RAZORPAY_KEY_ID=...
+RAZORPAY_KEY_SECRET=...
+RAZORPAY_WEBHOOK_SECRET=...
+EOF
+chmod 600 /srv/skills.env'
+```
+
+**How secrets reach the running process (injection flow):**
+
+1. `deploy-all.sh` calls `set -a; source /srv/skills.env; set +a` before PM2 reload
+2. Shell now has all secrets as exported environment variables
+3. `pm2 reload ecosystem.config.js --update-env` causes PM2 to re-evaluate the config
+4. `ecosystem.config.js` reads `process.env.ADMIN_PASSWORD` (etc.) into the `main` app's `env` block
+5. PM2 persists these values and injects them into the Next.js process
+6. `process.env.ADMIN_PASSWORD` is available at runtime in all server-side route handlers
+
+> **ADMIN_PASSWORD is never a `NEXT_PUBLIC_*` variable** — it is server-only and is never
+> inlined into client-side JavaScript bundles.
+
+**Diagnosing a missing secret:**
+
+```bash
+# Check what PM2 has stored for the main process
+pm2 env main | grep ADMIN_PASSWORD
+# Should show: ADMIN_PASSWORD: [value]
+
+# If missing, re-source and reload:
+set -a; source /srv/skills.env; set +a
+DEPLOY_PATH=/srv/iiskills-in pm2 reload ecosystem.config.js --update-env
+
+# Check the admin login log for the diagnostic error:
+pm2 logs main --nostream --lines 50 | grep 'ADMIN_PASSWORD'
+```
+
+**Error messages and what they mean:**
+
+| Login response | Meaning |
+|---|---|
+| `{ "error": "Server misconfigured" }` | `ADMIN_PASSWORD` env var is not set in the process — re-source `skills.env` and reload PM2 |
+| `{ "error": "Invalid password" }` | Password is set but incorrect — check `skills.env` |
+| `{ "error": "Password required" }` | No password submitted in the request body |
 
 ### CI/GitHub Actions Secrets
 Set these in **Settings → Secrets → Actions**:

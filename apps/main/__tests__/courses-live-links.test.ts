@@ -87,7 +87,7 @@ test('Each course id matches the slug in its URL', () => {
 });
 
 test('Every learn-* host in healthcheck-routes.json is covered by a live course', () => {
-  const liveCourseUrls = new Set(LIVE_COURSES.map((c) => c.url));
+  const liveCourseUrls: Set<string> = new Set(LIVE_COURSES.map((c) => c.url));
   for (const host of healthcheckLearnHosts) {
     assert.ok(
       liveCourseUrls.has(host),

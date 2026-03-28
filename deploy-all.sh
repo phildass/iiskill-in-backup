@@ -229,6 +229,48 @@ for app in "${ORDER[@]}"; do
 done
 
 log "Start/reload PM2 apps via ecosystem.config.js (targeted — aienter.in is NOT in this config)"
+
+# ── Load runtime secrets ───────────────────────────────────────────────────
+# Source the secrets file so that PM2 can inject server-only env vars (e.g.
+# ADMIN_PASSWORD) into each app process via ecosystem.config.js.
+#
+# Default location: /srv/skills.env
+# Override:         SECRETS_FILE=/path/to/your.env sudo bash deploy-all.sh
+#
+# The file must NEVER be committed to git.  It should be:
+#   - owned by the deploy user, mode 600
+#   - a plain KEY=VALUE file (no `export`, no quotes required)
+#   - located outside the repo directory to avoid accidental git-add
+#
+# Skills.env format (mirrors .env.example):
+#   ADMIN_PASSWORD=your-strong-password
+#   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+#   PAYMENT_TOKEN_SECRET=your-payment-token-secret
+#   RAZORPAY_KEY_ID=your-razorpay-key-id
+#   RAZORPAY_KEY_SECRET=your-razorpay-key-secret
+#   RAZORPAY_WEBHOOK_SECRET=your-webhook-secret
+#
+SECRETS_FILE="${SECRETS_FILE:-/srv/skills.env}"
+if [[ -f "${SECRETS_FILE}" ]]; then
+  log "Loading runtime secrets from ${SECRETS_FILE}"
+  # set -a exports every subsequent variable assignment automatically.
+  # shellcheck source=/dev/null
+  set -a
+  source "${SECRETS_FILE}"
+  set +a
+  # Log whether the critical admin secret is now available (never log the value).
+  if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
+    log "  ✅  ADMIN_PASSWORD is set — admin login will work after pm2 reload"
+  else
+    log "  ⚠️  ADMIN_PASSWORD is NOT set in ${SECRETS_FILE} — admin login will return 'Server misconfigured'"
+  fi
+else
+  log "WARNING: ${SECRETS_FILE} not found — server-only secrets (ADMIN_PASSWORD, etc.) will NOT be injected."
+  log "  → Create ${SECRETS_FILE} with your secrets (see .env.example for the required keys)."
+  log "  → Without it, ADMIN_PASSWORD is unset: admin login returns 'Server misconfigured'."
+  log "  → Override path with: SECRETS_FILE=/path/to/your.env bash deploy-all.sh"
+fi
+
 # pm2 reload does a graceful zero-downtime reload for apps already in PM2's list.
 # If any app is not yet registered (first-ever deploy), fall back to pm2 start for
 # that config so it gets added.  This never touches processes outside ecosystem.config.js.

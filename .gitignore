@@ -62,6 +62,12 @@ build-validation-reports/
 apps/**/.env.local
 .env.local
 
+# Production secrets file — lives on the VPS at /srv/skills.env (never in git)
+# Contains ADMIN_PASSWORD, SUPABASE_SERVICE_ROLE_KEY, RAZORPAY_*, etc.
+skills.env
+iiskills.env
+*.secrets.env
+
 # Backup files
 *.backup
 *-backup.*
