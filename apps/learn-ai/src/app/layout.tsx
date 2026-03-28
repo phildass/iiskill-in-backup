@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: 'iiskills — Artificial Intelligence | Skilling India',
   description: 'Master AI, machine learning, and neural networks through 300 structured lessons.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/images/iiskills.png',
+    shortcut: '/images/iiskills.png',
+    apple: '/images/iiskills.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

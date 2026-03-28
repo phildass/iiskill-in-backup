@@ -28,6 +28,12 @@ function deriveSessionToken(password: string): string {
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (!adminPassword) {
+    // Log server-side to help diagnose missing env var — never log the password itself.
+    console.error(
+      '[admin/login] ADMIN_PASSWORD env var is not set. ' +
+      'Ensure deploy-all.sh sources skills.env before `pm2 reload` and that ' +
+      'ecosystem.config.js passes it through to the main app process.',
+    );
     return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 });
   }
 

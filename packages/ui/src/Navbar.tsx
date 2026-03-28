@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { useUser } from '@iiskills/hooks';
 
-/** Absolute base URL for the main iiskills.in domain. */
+/** The exact text shown in the top marquee banner across all iiskills apps. */
+export const MARQUEE_TEXT =
+  '🚧 TEST SITE — For development and testing only. Do not make any payments. Data is raw and not guaranteed to be verified. 🚧';
+
 const MAIN = 'https://iiskills.in';
 
 interface NavLink {
@@ -43,17 +46,23 @@ export default function Navbar() {
   /** Build the ordered link list based on auth state. */
   const links: NavLink[] = [
     { label: 'Home', href: `${MAIN}/` },
-    { label: 'All Courses', href: `${MAIN}/#courses` },
-    { label: 'Newsletter - Skilling', href: `${MAIN}/skilling` },
+    { label: 'Courses', href: `${MAIN}/courses` },
+    { label: 'Certification', href: `${MAIN}/certification` },
+    { label: 'Newsletter', href: `${MAIN}/skilling` },
+    { label: 'About', href: `${MAIN}/about` },
+    { label: 'Terms', href: `${MAIN}/terms` },
     ...(isLoggedIn
       ? [
-          { label: 'My Dashboard', href: `${MAIN}/dashboard` },
+          // "My Dashboard" lives in the UserRow below the navbar — not here.
           { label: 'Certificates', href: `${MAIN}/certificates` },
         ]
       : [
           { label: 'Register', href: `${MAIN}/register`, accent: 'auth' as const },
           { label: 'Login', href: `${MAIN}/login`, accent: 'auth' as const },
         ]),
+    // Admin link: conditional on real auth state — never shown to non-admins.
+    // "My Dashboard" and "Admin Panel" shortcuts also live in UserRow; the
+    // Admin nav link here is kept for direct navigation without scrolling.
     ...(isAdmin ? [{ label: 'Admin', href: `${MAIN}/admin`, accent: 'admin' as const }] : []),
   ];
 
@@ -76,7 +85,7 @@ export default function Navbar() {
     return `block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-150`;
   };
 
-  const marqueeText = '🚧 TEST SITE — For development and testing only. Do not use real data. 🚧';
+  const marqueeText = MARQUEE_TEXT;
 
   return (
     <nav
@@ -111,11 +120,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
-          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills.in and aienter.in home">
+          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills home">
             {/* iiskills logo */}
             <img
               src={`${MAIN}/images/iiskills.png`}
-              alt="iiskills.in"
+              alt="iiskills"
               className="h-8 w-8 rounded-sm object-contain"
               width={32}
               height={32}
@@ -123,13 +132,12 @@ export default function Navbar() {
             {/* aienter logo */}
             <img
               src={`${MAIN}/images/aienter-favicon.png`}
-              alt="aienter.in"
+              alt="aienter"
               className="h-8 w-8 rounded-sm object-contain"
               width={32}
               height={32}
             />
             <span className="text-primary font-extrabold text-xl tracking-tight">iiskills</span>
-            <span className="text-gray-400 font-semibold text-base">.in</span>
           </a>
 
           {/* ── Desktop nav ────────────────────────────────────── */}

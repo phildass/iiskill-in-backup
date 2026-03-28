@@ -186,6 +186,10 @@ export default function Footer({ appId }: FooterProps) {
             Terms &amp; Conditions
           </a>
           {' · '}
+          <a href="https://iiskills.in/privacy" className="hover:text-blue-600 transition-colors">
+            Privacy Policy
+          </a>
+          {' · '}
           <span>&copy; {new Date().getFullYear()} iiskills. All rights reserved.</span>
         </p>
 

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Hero, Footer } from '@iiskills/ui';
+import AppLinksBar from '@/app/components/AppLinksBar';
 
 const freeCourses = [
   {
@@ -82,13 +83,16 @@ export default function HomePage() {
 
   return (
     <main>
+      {/* ── App Links Bar — placed above the Hero ────────────── */}
+      <AppLinksBar />
+
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId="main" className="h-[70vh] md:h-[80vh] lg:h-[90vh]" noOverlay>
-        <div className="text-center text-blue-600 space-y-6 max-w-5xl mx-auto mt-4">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
+        <div className="text-center text-blue-800 space-y-6 max-w-5xl mx-auto mt-20">
+          <h1 className="text-5xl sm:text-5xl lg:text-5xl font-bold leading-tight tracking-tight drop-shadow-lg">
             Democratizing Education for Every Indian
           </h1>
-          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md mt-16">
+          <p className="text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-4xl mx-auto px-4 drop-shadow-md">
             Affordable professional skills • No barriers • Accessible online • Contributing to
             Viksit Bharat
           </p>
