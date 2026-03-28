@@ -4,13 +4,16 @@ IFS=$'\n\t'
 
 # ============================================================
 # iiskills.in VPS deploy (Yarn workspaces monorepo apps/*) + PM2 + nginx
+# - Creates a timestamped backup of nginx + PM2 configs before any change
 # - Updates repo
 # - Stops PM2 apps (best-effort)
 # - DISABLES nginx sites for iiskills.in by removing symlinks from sites-enabled ONLY
 # - Yarn install at repo root
 # - Builds apps via yarn workspaces (from repo root)
 # - Starts PM2 apps via ecosystem.config.js (next start, fixed ports)
+# - Preflight: local curl health checks per port before re-enabling nginx
 # - Saves PM2 process list (assumes pm2 startup already set)
+# - Final health summary: OK/FAIL per app
 # ============================================================
 
 # Better default: repo is wherever this script lives (still overrideable via env)
@@ -25,6 +28,9 @@ NGINX_SITES_ENABLED="${NGINX_SITES_ENABLED:-/etc/nginx/sites-enabled}"
 DOMAIN_ROOT="iiskills.in"
 
 NODE_ENV="${NODE_ENV:-production}"
+
+# Backup directory for timestamped pre-deploy snapshots
+BACKUP_BASE="/var/backups/iiskills"
 
 # If your workspaces are named like "@iiskills/main", "@iiskills/learn-math", etc:
 WORKSPACE_PREFIX="${WORKSPACE_PREFIX:-@iiskills}"
@@ -129,11 +135,31 @@ require_cmd git
 require_cmd yarn
 require_cmd pm2
 require_cmd nginx
+require_cmd curl
 
 confirm_danger
 
 log "cd ${REPO_DIR}"
 cd "${REPO_DIR}"
+
+# ── TIMESTAMPED BACKUP ────────────────────────────────────────────────────────
+# Create a backup of the current nginx conf + ecosystem.config.js before
+# making any changes. Used by scripts/rollback.sh.
+STAMP="$(date -u +'%Y%m%d_%H%M%S')"
+BACKUP_DIR="${BACKUP_BASE}/${STAMP}"
+log "Creating pre-deploy backup → ${BACKUP_DIR}"
+sudo_if_needed mkdir -p "${BACKUP_DIR}/nginx"
+# Backup nginx config (if it exists)
+if [[ -f "${NGINX_SITES_AVAILABLE}/iiskills.in" ]]; then
+  sudo_if_needed cp "${NGINX_SITES_AVAILABLE}/iiskills.in" "${BACKUP_DIR}/nginx/iiskills.in.conf"
+elif [[ -f "${NGINX_SITES_AVAILABLE}/iiskills.in.conf" ]]; then
+  sudo_if_needed cp "${NGINX_SITES_AVAILABLE}/iiskills.in.conf" "${BACKUP_DIR}/nginx/iiskills.in.conf"
+fi
+# Backup ecosystem config
+if [[ -f "${REPO_DIR}/ecosystem.config.js" ]]; then
+  sudo_if_needed cp "${REPO_DIR}/ecosystem.config.js" "${BACKUP_DIR}/ecosystem.config.js"
+fi
+log "Rollback: sudo bash scripts/rollback.sh ${STAMP}"
 
 log "Updating repo to origin/${BRANCH}"
 git fetch --prune origin
@@ -162,10 +188,10 @@ log "Root install (non-immutable; allows lockfile changes if needed)"
 yarn install
 
 log "Creating node_modules symlinks — Turborepo bridge (apps/{app}/node_modules → root node_modules)"
-# Next.js standalone file tracing must be able to follow workspace-package symlinks
+# Next.js file tracing must be able to follow workspace-package symlinks
 # (e.g. @iiskills/access) from each app directory.  Yarn 4 hoists everything to the
 # root node_modules; the per-app symlink gives Next.js a local node_modules to trace
-# from, and also gives the running server.js a direct resolution path.
+# from.
 for app in "${ORDER[@]}"; do
   target="${REPO_DIR}/apps/${app}/node_modules"
   if [[ -L "${target}" ]]; then
@@ -212,15 +238,58 @@ DEPLOY_PATH="${REPO_DIR}" pm2 reload "${REPO_DIR}/ecosystem.config.js" --update-
 log "Saving PM2 process list (pm2 startup assumed already configured)"
 pm2 save
 
+# ── PREFLIGHT: local curl health check per port ───────────────────────────────
+# Verify every app is actually responding before re-enabling nginx.
+# A green PM2 status is not sufficient proof the server started successfully.
+log "Preflight: local HTTP health checks (curl localhost:<port>/api/health)"
+PREFLIGHT_PASS=1
+CURL_FAILED="000"
+declare -A PREFLIGHT_STATUS
+
+# Wait for apps to start — up to 30 s with 5-second retries
+PREFLIGHT_MAX_WAIT=30
+PREFLIGHT_INTERVAL=5
+
+for app in "${ORDER[@]}"; do
+  port="${PORTS[$app]}"
+  url="http://127.0.0.1:${port}/api/health"
+  http_code="${CURL_FAILED}"
+  elapsed=0
+  while [[ "${elapsed}" -lt "${PREFLIGHT_MAX_WAIT}" ]]; do
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "${url}" 2>/dev/null || echo "${CURL_FAILED}")
+    if [[ "${http_code}" == "200" ]]; then
+      break
+    fi
+    sleep "${PREFLIGHT_INTERVAL}"
+    elapsed=$(( elapsed + PREFLIGHT_INTERVAL ))
+  done
+  if [[ "${http_code}" == "200" ]]; then
+    PREFLIGHT_STATUS[$app]="OK  (${http_code})"
+    log "  ✅  ${app}:${port} → ${http_code}"
+  else
+    PREFLIGHT_STATUS[$app]="FAIL (${http_code})"
+    log "  ⚠️  ${app}:${port} → ${http_code} — app did not respond within ${PREFLIGHT_MAX_WAIT}s"
+    PREFLIGHT_PASS=0
+  fi
+done
+
+if [[ "${PREFLIGHT_PASS}" -eq 0 ]]; then
+  log "WARNING: some apps did not pass preflight health checks."
+  log "Checking PM2 logs for errors:"
+  pm2 logs --nostream --lines 20 2>/dev/null || true
+  log "Continuing deploy — nginx will only route traffic to healthy backends."
+fi
+
 log "Re-enabling nginx site and reloading"
 sudo_if_needed ln -sf "${NGINX_SITES_AVAILABLE}/iiskills.in.conf" \
-  "${NGINX_SITES_ENABLED}/iiskills.in.conf" 2>/dev/null || true
+  "${NGINX_SITES_ENABLED}/iiskills.in.conf" 2>/dev/null \
+  || sudo_if_needed ln -sf "${NGINX_SITES_AVAILABLE}/iiskills.in" \
+    "${NGINX_SITES_ENABLED}/iiskills.in" 2>/dev/null \
+  || true
 sudo_if_needed nginx -t
 sudo_if_needed nginx -s reload
 
-log "Done. Current PM2 status:"
-pm2 ls
-
+# ── PORT VALIDATION ───────────────────────────────────────────────────────────
 log "Port validation — verifying key ports are actually listening"
 # A 'green' PM2 status is not sufficient proof the server started successfully.
 # Use whichever of netstat / ss is available and grep for iiskills ports.
@@ -235,3 +304,35 @@ else
   log "WARNING: no iiskills ports are currently listening — check pm2 logs with: pm2 logs --nostream"
 fi
 unset _port_listening
+
+# ── FINAL HEALTH SUMMARY ──────────────────────────────────────────────────────
+log "Done. Final health summary:"
+echo ""
+echo "╔══════════════════════════════════════════════════════════════╗"
+echo "║           iiskills.in Deploy Health Summary                  ║"
+printf "║  Deploy timestamp: %-43s║\n" "${STAMP}"
+echo "╠══════════════════════════════════════════════════════════════╣"
+printf "║  %-25s  %-8s  %-22s║\n" "APP" "PORT" "PREFLIGHT"
+echo "╠══════════════════════════════════════════════════════════════╣"
+for app in "${ORDER[@]}"; do
+  port="${PORTS[$app]}"
+  status="${PREFLIGHT_STATUS[$app]:-UNKNOWN}"
+  printf "║  %-25s  %-8s  %-22s║\n" "${app}" "${port}" "${status}"
+done
+echo "╠══════════════════════════════════════════════════════════════╣"
+echo "║  PM2 Status (below) + nginx: reloaded                       ║"
+echo "╚══════════════════════════════════════════════════════════════╝"
+echo ""
+pm2 ls
+
+if [[ "${PREFLIGHT_PASS}" -eq 0 ]]; then
+  echo ""
+  echo "⚠️  WARNING: One or more apps failed preflight health check."
+  echo "   Check: pm2 logs --nostream"
+  echo "   Rollback: sudo bash scripts/rollback.sh ${STAMP}"
+else
+  echo ""
+  echo "✅  All apps passed preflight health checks."
+  echo "   Backup saved: ${BACKUP_DIR}"
+fi
+

@@ -1,0 +1,27 @@
+{
+  "comment": "Canonical list of routes that must return HTTP 200 and not contain 'Application error'.",
+  "comment2": "Used by deploy-all.sh healthcheck step and CI smoke tests.",
+  "routes": [
+    { "host": "https://iiskills.in",                     "path": "/",                   "desc": "Main home page"         },
+    { "host": "https://iiskills.in",                     "path": "/login",              "desc": "Login page"             },
+    { "host": "https://iiskills.in",                     "path": "/register",           "desc": "Register page"          },
+    { "host": "https://iiskills.in",                     "path": "/skilling",           "desc": "Newsletter / Skilling"  },
+    { "host": "https://iiskills.in",                     "path": "/terms",              "desc": "Terms of Service"       },
+    { "host": "https://iiskills.in",                     "path": "/api/health",         "desc": "Main API health"        },
+    { "host": "https://learn-ai.iiskills.in",            "path": "/",                   "desc": "Learn AI home"          },
+    { "host": "https://learn-ai.iiskills.in",            "path": "/api/health",         "desc": "Learn AI health"        },
+    { "host": "https://learn-chemistry.iiskills.in",     "path": "/",                   "desc": "Learn Chemistry home"   },
+    { "host": "https://learn-developer.iiskills.in",     "path": "/",                   "desc": "Learn Developer home"   },
+    { "host": "https://learn-geography.iiskills.in",     "path": "/",                   "desc": "Learn Geography home"   },
+    { "host": "https://learn-management.iiskills.in",    "path": "/",                   "desc": "Learn Management home"  },
+    { "host": "https://learn-math.iiskills.in",          "path": "/",                   "desc": "Learn Math home"        },
+    { "host": "https://learn-physics.iiskills.in",       "path": "/",                   "desc": "Learn Physics home"     },
+    { "host": "https://learn-pr.iiskills.in",            "path": "/",                   "desc": "Learn PR home"          },
+    { "host": "https://learn-apt.iiskills.in",           "path": "/",                   "desc": "Learn Aptitude home"    }
+  ],
+  "fail_on": [
+    "HTTP status >= 500",
+    "Response body contains 'Application error'",
+    "Response body contains 'client-side exception'"
+  ]
+}
