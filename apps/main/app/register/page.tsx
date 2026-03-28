@@ -211,7 +211,7 @@ export default function RegisterPage() {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
           {/* Header */}
           <div className="bg-primary px-8 py-6">
-            <h1 className="text-2xl font-bold text-white text-center">Register for iiskills.in</h1>
+            <h1 className="text-2xl font-bold text-white text-center">Register for iiskills</h1>
             <p className="text-blue-100 text-sm text-center mt-1">Create your free account</p>
           </div>
 
@@ -409,7 +409,7 @@ export default function RegisterPage() {
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          <Link href="/" className="hover:text-primary transition-colors">← Back to iiskills.in</Link>
+          <Link href="/" className="hover:text-primary transition-colors">← Back to iiskills</Link>
         </p>
       </div>
     </div>

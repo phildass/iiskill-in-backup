@@ -144,8 +144,8 @@ function LoginForm() {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
           {/* Header */}
           <div className="bg-primary px-8 py-6">
-            <h1 className="text-2xl font-bold text-white text-center">Sign In to iiskills.in</h1>
-            <p className="text-blue-100 text-sm text-center mt-1">Access all iiskills.in courses with one account</p>
+            <h1 className="text-2xl font-bold text-white text-center">Sign In to iiskills</h1>
+            <p className="text-blue-100 text-sm text-center mt-1">Access all iiskills courses with one account</p>
           </div>
 
           <div className="px-8 py-8 space-y-5">
@@ -242,14 +242,14 @@ function LoginForm() {
 
             <div className="bg-blue-50 rounded-lg px-4 py-3">
               <p className="text-xs text-blue-800">
-                <strong>✓ Universal Login:</strong> Sign in once to access all iiskills.in learning modules.
+                <strong>✓ Universal Login:</strong> Sign in once to access all iiskills learning modules.
               </p>
             </div>
           </div>
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          <Link href="/" className="hover:text-primary transition-colors">← Back to iiskills.in</Link>
+          <Link href="/" className="hover:text-primary transition-colors">← Back to iiskills</Link>
         </p>
       </div>
     </div>

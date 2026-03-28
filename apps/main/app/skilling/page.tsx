@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Newsletter - Skilling — iiskills.in Platform Updates',
+  title: 'Newsletter - Skilling — iiskills Platform Updates',
   description:
-    'Latest updates, architectural changes, and best-practice guides for iiskills.in learners.',
+    'Latest updates, architectural changes, and best-practice guides for iiskills learners.',
 };
 
 const SUPPORT_TEXT =
@@ -19,7 +19,7 @@ export default function SkillingPage() {
         <p className="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-2">
           Platform Update · March 2026
         </p>
-        <h1 className="text-4xl font-bold mb-3">🏗️ The New iiskills.in</h1>
+        <h1 className="text-4xl font-bold mb-3">🏗️ The New iiskills</h1>
         <p className="text-blue-100 text-lg max-w-2xl mx-auto">
           Built for Stability — we&apos;ve completely rewritten our core architecture to provide
           a seamless learning experience.
@@ -135,7 +135,7 @@ export default function SkillingPage() {
         <section>
           <h2 className="text-2xl font-bold mb-5 flex items-center gap-2">
             <span className="text-3xl">💡</span>
-            Pro-Tips: Making the Best Use of iiskills.in
+            Pro-Tips: Making the Best Use of iiskills
           </h2>
           <div className="space-y-4">
             {[
@@ -221,7 +221,7 @@ export default function SkillingPage() {
 
       {/* ── Footer nav ─────────────────────────────────────── */}
       <div className="text-center py-10 text-sm text-charcoal/50 border-t border-gray-200">
-        <Link href="/" className="hover:text-accent transition-colors">← Back to iiskills.in</Link>
+        <Link href="/" className="hover:text-accent transition-colors">← Back to iiskills</Link>
       </div>
 
     </main>

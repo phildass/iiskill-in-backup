@@ -96,7 +96,7 @@ export default function VerifyPage({
         <div className="bg-white rounded-2xl shadow-xl border border-green-200 p-10 max-w-lg w-full text-center">
           <div className="text-5xl mb-4">✅</div>
           <h1 className="text-2xl font-bold text-green-700 mb-1">Verified Certificate</h1>
-          <p className="text-gray-500 text-sm mb-6">This certificate is authentic and issued by iiskills.in</p>
+          <p className="text-gray-500 text-sm mb-6">This certificate is authentic and issued by iiskills</p>
 
           <div className="bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-6 mb-6 text-left space-y-2">
             <div>
@@ -165,7 +165,7 @@ export default function VerifyPage({
             }}
           >
             <p style={{ fontSize: '14px', color: '#6b7280', letterSpacing: '4px', textTransform: 'uppercase', marginBottom: '8px' }}>
-              iiskills.in
+              iiskills
             </p>
             <h1 style={{ fontSize: '36px', fontWeight: 'bold', color: '#1e3a8a', margin: '0 0 8px' }}>
               Certificate of Completion
