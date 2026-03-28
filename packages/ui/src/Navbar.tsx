@@ -111,11 +111,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
-          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills.in and aienter.in home">
+          <a href={`${MAIN}/`} className="flex items-center gap-2 shrink-0" aria-label="iiskills home">
             {/* iiskills logo */}
             <img
               src={`${MAIN}/images/iiskills.png`}
-              alt="iiskills.in"
+              alt="iiskills"
               className="h-8 w-8 rounded-sm object-contain"
               width={32}
               height={32}
@@ -123,13 +123,12 @@ export default function Navbar() {
             {/* aienter logo */}
             <img
               src={`${MAIN}/images/aienter-favicon.png`}
-              alt="aienter.in"
+              alt="aienter"
               className="h-8 w-8 rounded-sm object-contain"
               width={32}
               height={32}
             />
             <span className="text-primary font-extrabold text-xl tracking-tight">iiskills</span>
-            <span className="text-gray-400 font-semibold text-base">.in</span>
           </a>
 
           {/* ── Desktop nav ────────────────────────────────────── */}

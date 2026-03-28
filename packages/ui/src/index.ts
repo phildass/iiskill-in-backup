@@ -15,6 +15,8 @@ export type { TriLevelLandingPageProps, FeatureItem } from './TriLevelLandingPag
 
 export { default as Navbar } from './Navbar';
 
+export { default as AppGuard } from './AppGuard';
+
 // ── New deterministic access-control UI components ───────────────────────────
 export { AccessGuard } from './AccessGuard';
 export type { AccessGuardProps } from './AccessGuard';
