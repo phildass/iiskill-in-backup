@@ -9,8 +9,10 @@ const MAIN = 'https://iiskills.in';
  *
  * Shows:
  *  - The signed-in user's email address (identity confirmation)
+ *  - ADMIN badge for admin users
  *  - "My Dashboard" shortcut link
- *  - "Admin Panel" shortcut if the user is an admin (one place, one link)
+ *
+ * The Admin navigation link lives exclusively in Navbar to avoid duplication.
  *
  * Hidden entirely when no user is signed in or while loading.
  *
@@ -51,14 +53,6 @@ export default function UserRow() {
           >
             My Dashboard →
           </a>
-          {isAdmin && (
-            <a
-              href={`${MAIN}/admin`}
-              className="text-amber-700 hover:underline whitespace-nowrap"
-            >
-              Admin Panel →
-            </a>
-          )}
         </div>
       </div>
     </div>
