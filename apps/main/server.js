@@ -1,1 +1,16 @@
-const { createServer } = require('http'); const { parse } = require('url'); const next = require('next'); const app = next({ dev: false, hostname: '0.0.0.0', port: 3000 }); const handle = app.getRequestHandler(); app.prepare().then(() => { createServer(async (req, res) => { try { const parsedUrl = parse(req.url, true); await handle(req, res, parsedUrl); } catch (err) { res.statusCode = 500; res.end('Error'); } }).listen(3000, '0.0.0.0', (err) => { if (err) throw err; console.log('Ready'); }); }).catch((err) => { process.exit(1); });
+#!/usr/bin/env node
+'use strict';
+/**
+ * PM2 launcher for apps/main (iiskills.in — port 3000).
+ *
+ * This file is committed to git so it survives automated re-deploys.
+ * It simply delegates to the Next.js standalone server.js produced by
+ * `next build` (output: 'standalone').  The standalone entry is a
+ * build artefact (.gitignored) but this launcher is not, which means
+ * PM2's `script` path always resolves even between builds.
+ *
+ * If the standalone build is missing, Node.js will throw a clear
+ * MODULE_NOT_FOUND error rather than the confusing "script not found"
+ * PM2 error, making the root cause immediately obvious in the PM2 logs.
+ */
+require('./.next/standalone/server.js');

@@ -13,6 +13,12 @@
 //   pm2 set pm2-logrotate:max_size 50M
 //   pm2 set pm2-logrotate:retain 14
 //   pm2 set pm2-logrotate:compress true
+//
+// ── Agent / automation boundaries ───────────────────────────────────────────
+// • DO NOT delete or overwrite apps/*/server.js — these are committed launchers
+//   that survive automated re-deploys and delegate to .next/standalone/server.js
+// • DO NOT run `pm2 delete all` — aienter.in (PM2 ID 1) must remain live
+//   Use targeted stop/reload per app name as deploy-all.sh does
 // ─────────────────────────────────────────────────────────────────────────────
 
 const DEPLOY_PATH = process.env.DEPLOY_PATH || '/srv/iiskills-in';
@@ -22,7 +28,11 @@ const LOG_DIR     = '/var/log/pm2';
 function app({ name, port, dir }) {
   return {
     name,
-    script: `${DEPLOY_PATH}/apps/${dir}/.next/standalone/server.js`,
+    // Point to the committed launcher (apps/{dir}/server.js) rather than
+    // directly to the build artefact (.next/standalone/server.js).
+    // The launcher is git-tracked and survives automated re-deploys;
+    // it simply require()s .next/standalone/server.js at runtime.
+    script: `${DEPLOY_PATH}/apps/${dir}/server.js`,
     cwd: `${DEPLOY_PATH}/apps/${dir}`,
 
     // Next.js standalone reads PORT from env

@@ -73,6 +73,11 @@ declare -A PORTS=(
   ["learn-apt"]="3012"
 )
 
+# Build PORTS_REGEX dynamically from the PORTS map so it never goes stale.
+_ports_joined=$(printf '%s|' "${PORTS[@]}")
+PORTS_REGEX=":${_ports_joined%|}\b"
+unset _ports_joined
+
 # Workspace name for each app directory
 declare -A WORKSPACE_NAME=(
   ["main"]="main"
@@ -135,9 +140,9 @@ git fetch --prune origin
 git checkout "${BRANCH}"
 git reset --hard "origin/${BRANCH}"
 
-log "Stopping PM2 apps (best-effort)"
+log "Stopping PM2 apps (targeted, best-effort — preserves aienter.in and any other non-iiskills process)"
 for pm2_name in "${PM2_APP_NAMES[@]}"; do
-  pm2 delete "${pm2_name}" >/dev/null 2>&1 || true
+  pm2 stop "${pm2_name}" >/dev/null 2>&1 || true
 done
 
 log "Disabling nginx sites for *${DOMAIN_ROOT} (remove from sites-enabled ONLY)"
@@ -155,6 +160,27 @@ log "Root install (non-immutable; allows lockfile changes if needed)"
 # NOTE: Using --immutable/--frozen-lockfile will fail if yarn.lock would change.
 # If you want strict deploys, fix/commit yarn.lock in git and switch back to --immutable.
 yarn install
+
+log "Creating node_modules symlinks — Turborepo bridge (apps/{app}/node_modules → root node_modules)"
+# Next.js standalone file tracing must be able to follow workspace-package symlinks
+# (e.g. @iiskills/access) from each app directory.  Yarn 4 hoists everything to the
+# root node_modules; the per-app symlink gives Next.js a local node_modules to trace
+# from, and also gives the running server.js a direct resolution path.
+for app in "${ORDER[@]}"; do
+  target="${REPO_DIR}/apps/${app}/node_modules"
+  if [[ -L "${target}" ]]; then
+    # Already a symlink — refresh it
+    ln -sfn "${REPO_DIR}/node_modules" "${target}"
+    log "  Refreshed apps/${app}/node_modules → ${REPO_DIR}/node_modules"
+  elif [[ ! -e "${target}" ]]; then
+    # Does not exist — create it
+    ln -s "${REPO_DIR}/node_modules" "${target}"
+    log "  Created  apps/${app}/node_modules → ${REPO_DIR}/node_modules"
+  else
+    # Real directory created by Yarn — leave it alone; Yarn knows best
+    log "  Skipping apps/${app}/node_modules (real directory — not replacing with symlink)"
+  fi
+done
 
 log "Build apps one-by-one (Yarn workspaces)"
 for app in "${ORDER[@]}"; do
@@ -176,12 +202,12 @@ for app in "${ORDER[@]}"; do
   fi
 done
 
-log "Start all PM2 apps via ecosystem.config.js (standalone server.js, fixed ports)"
-# ecosystem.config.js defines:
-#   script: .next/standalone/server.js   (standalone build)
-#   env: NODE_ENV=production, PORT=<port>, HOSTNAME=127.0.0.1
-# DEPLOY_PATH must point to the repo root so the paths resolve correctly.
-DEPLOY_PATH="${REPO_DIR}" pm2 start "${REPO_DIR}/ecosystem.config.js" --update-env
+log "Start/reload PM2 apps via ecosystem.config.js (targeted — aienter.in is NOT in this config)"
+# pm2 reload does a graceful zero-downtime reload for apps already in PM2's list.
+# If any app is not yet registered (first-ever deploy), fall back to pm2 start for
+# that config so it gets added.  This never touches processes outside ecosystem.config.js.
+DEPLOY_PATH="${REPO_DIR}" pm2 reload "${REPO_DIR}/ecosystem.config.js" --update-env 2>/dev/null \
+  || DEPLOY_PATH="${REPO_DIR}" pm2 start "${REPO_DIR}/ecosystem.config.js" --update-env
 
 log "Saving PM2 process list (pm2 startup assumed already configured)"
 pm2 save
@@ -194,3 +220,18 @@ sudo_if_needed nginx -s reload
 
 log "Done. Current PM2 status:"
 pm2 ls
+
+log "Port validation — verifying key ports are actually listening"
+# A 'green' PM2 status is not sufficient proof the server started successfully.
+# Use whichever of netstat / ss is available and grep for iiskills ports.
+if command -v netstat &>/dev/null; then
+  _port_listening=$(netstat -tulpn 2>/dev/null | grep -E "${PORTS_REGEX}" || true)
+else
+  _port_listening=$(ss -tulpn 2>/dev/null | grep -E "${PORTS_REGEX}" || true)
+fi
+if [[ -n "${_port_listening}" ]]; then
+  echo "${_port_listening}"
+else
+  log "WARNING: no iiskills ports are currently listening — check pm2 logs with: pm2 logs --nostream"
+fi
+unset _port_listening

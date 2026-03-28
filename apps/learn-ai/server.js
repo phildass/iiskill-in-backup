@@ -1,25 +1,9 @@
-const { createServer } = require('http');
-const { parse } = require('url');
-const next = require('next');
-
-const dev = process.env.NODE_ENV !== 'production';
-const hostname = 'localhost';
-const port = 3002;
-
-const app = next({ dev, hostname, port });
-const handle = app.getRequestHandler();
-
-app.prepare().then(() => {
-  createServer(async (req, res) => {
-    try {
-      const parsedUrl = parse(req.url, true);
-      await handle(req, res, parsedUrl);
-    } catch (err) {
-      res.statusCode = 500;
-      res.end('internal server error');
-    }
-  }).listen(port, (err) => {
-    if (err) throw err;
-    console.log(`> Subdomain App ready on port ${port}`);
-  });
-});
+#!/usr/bin/env node
+'use strict';
+/**
+ * PM2 launcher for apps/learn-ai (learn-ai.iiskills.in — port 3002).
+ *
+ * Committed to git so it survives automated re-deploys.
+ * Delegates to the Next.js standalone server.js produced by `next build`.
+ */
+require('./.next/standalone/server.js');
