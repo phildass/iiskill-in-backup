@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Newsletter - Skilling — iiskills Platform Updates',
+  title: 'Skilling India — iiskills',
   description:
-    'Latest updates, architectural changes, and best-practice guides for iiskills learners.',
+    'Explore iiskills courses, get support, and access your learning dashboard.',
 };
 
 const SUPPORT_TEXT =
@@ -19,63 +19,21 @@ export default function SkillingPage() {
         <p className="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-2">
           Platform Update · March 2026
         </p>
-        <h1 className="text-4xl font-bold mb-3">🏗️ The New iiskills</h1>
-        <p className="text-blue-100 text-lg max-w-2xl mx-auto">
-          Built for Stability — we&apos;ve completely rewritten our core architecture to provide
-          a seamless learning experience.
-        </p>
+        <h1 className="text-4xl font-bold mb-3">Skilling India</h1>
       </header>
 
       {/* ── Body ───────────────────────────────────────────── */}
       <article className="max-w-3xl mx-auto py-14 px-8 space-y-14 text-charcoal">
 
-        {/* 1 — Unified Dashboard */}
-        <section>
-          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <span className="text-3xl">📊</span>
-            1. Unified &ldquo;My Dashboard&rdquo;
-          </h2>
-          <p className="leading-relaxed text-charcoal/80 mb-4">
-            We&apos;ve moved away from fragmented app views. Your new{' '}
-            <Link href="/dashboard" className="text-accent hover:underline font-medium">My Dashboard</Link>{' '}
-            is now the single source of truth for your learning journey.
-          </p>
-          <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
-            <div className="p-5 flex gap-4">
-              <span className="text-2xl">🚫</span>
-              <div>
-                <p className="font-semibold text-gray-900">No More Ghost Paywalls</p>
-                <p className="text-sm text-gray-600 mt-0.5">
-                  If you&apos;ve paid for a course, the system recognises it instantly across all
-                  learn-* applications — no refresh, no logout required.
-                </p>
-              </div>
-            </div>
-            <div className="p-5 flex gap-4">
-              <span className="text-2xl">🏷️</span>
-              <div>
-                <p className="font-semibold text-gray-900">Status Badges</p>
-                <p className="text-sm text-gray-600 mt-0.5">
-                  Look for the{' '}
-                  <span className="inline-block bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full border border-green-200">PAID USER</span>{' '}
-                  or{' '}
-                  <span className="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full border border-amber-200">ADMIN</span>{' '}
-                  badges in your navigation bar to verify your current entitlements.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 2 — Tickets */}
+        {/* 1 — Tickets */}
         <section>
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
             <span className="text-3xl">🎫</span>
-            2. Direct Support via Tickets
+            Direct Support via Tickets
           </h2>
           <p className="leading-relaxed text-charcoal/80 mb-4">
-            To ensure faster response times and better tracking, we have retired email support.
-            All help now flows through the in-app ticket system.
+            For faster response times and better tracking, all help flows through the
+            in-app ticket system.
           </p>
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
             <div className="p-5 flex gap-4">
@@ -108,11 +66,11 @@ export default function SkillingPage() {
           </div>
         </section>
 
-        {/* 3 — Messages */}
+        {/* 2 — Messages */}
         <section>
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
             <span className="text-3xl">💬</span>
-            3. Course Messaging (Your Private Coordinator)
+            Course Messaging (Your Private Coordinator)
           </h2>
           <p className="leading-relaxed text-charcoal/80 mb-4">
             Under{' '}
