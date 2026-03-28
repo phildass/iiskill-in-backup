@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CertificateLive } from './CertificateLive';
 
 export const metadata: Metadata = {
   title: 'Certification — iiskills',
@@ -8,13 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default function CertificationPage() {
-  const certificateNo = 'IIPS-2026-XXXX';
-  const completionDate = new Date().toLocaleDateString('en-IN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-
   return (
     <main className="max-w-7xl mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold text-primary mb-6 text-center">
@@ -24,60 +18,8 @@ export default function CertificationPage() {
         Earn recognized certifications that validate your skills
       </p>
 
-      {/* Certificate Preview */}
-      <div className="mb-12">
-        <h2 className="text-3xl font-bold text-primary mb-6 text-center">Certificate Preview</h2>
-        <div className="max-w-4xl mx-auto bg-white border-8 border-double border-primary p-8 md:p-12 rounded-lg shadow-2xl">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-2">
-              Certificate of Completion
-            </h2>
-            <p className="text-lg text-accent font-semibold">
-              Indian Institute of Professional Skills Development
-            </p>
-            <div className="mt-2 h-1 w-32 bg-accent mx-auto" />
-          </div>
-
-          <div className="text-center space-y-6 mb-8">
-            <p className="text-xl text-charcoal">This certificate is awarded to</p>
-            <div className="my-6">
-              <p className="text-3xl md:text-4xl font-bold text-primary border-b-2 border-gray-300 pb-2 inline-block px-8">
-                Your Name
-              </p>
-            </div>
-            <p className="text-lg text-charcoal">For having successfully completed the</p>
-            <div className="my-6">
-              <p className="text-2xl md:text-3xl font-bold text-accent">Course Name</p>
-            </div>
-            <p className="text-base text-charcoal italic">
-              Demonstrating dedication to professional development and mastery of essential skills
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 mt-12 pt-8 border-t border-gray-300">
-            <div className="text-center">
-              <p className="text-sm text-gray-600 mb-2">Certificate No.</p>
-              <p className="font-bold text-primary">{certificateNo}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-600 mb-2">Date of Completion</p>
-              <p className="font-bold text-primary">{completionDate}</p>
-            </div>
-          </div>
-
-          <div className="mt-12 text-center">
-            <div className="inline-block">
-              <div className="border-t-2 border-gray-400 pt-2 px-8">
-                <p className="font-bold text-lg text-charcoal">Pradhyot Kumar</p>
-                <p className="text-sm text-gray-600">Director</p>
-                <p className="text-sm text-gray-600">
-                  Indian Institute of Professional Skills Development
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* ── Dynamically generated certificate ──────────────────────── */}
+      <CertificateLive />
 
       {/* Requirements */}
       <div className="bg-white rounded-lg shadow-lg p-8 mb-8">
