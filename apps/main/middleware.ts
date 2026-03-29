@@ -26,9 +26,14 @@ export function middleware(req: NextRequest): NextResponse {
   // When a user arrives from learn-<courseId>.iiskills.in, propagate the
   // course ID as a request header so downstream pages/routes can use it for
   // return-URL construction without losing context.
-  if (hostname.includes('learn-')) {
-    const subdomain = hostname.split('.')[0]; // e.g. "learn-ai"
-    const courseId = subdomain.replace('learn-', '');
+  // Guard: only act on hostnames that genuinely match the learn-*.iiskills.in
+  // pattern to avoid producing a spurious x-course-id on localhost or other
+  // non-subdomain hosts (e.g. hostname "localhost:3000" must not become
+  // courseId "localhost:3000").
+  const learnSubdomainMatch = /^(learn-[a-z0-9-]+)\.iiskills\.in$/i.exec(hostname);
+  if (learnSubdomainMatch) {
+    const subdomain = learnSubdomainMatch[1]; // e.g. "learn-ai"
+    const courseId = subdomain.replace('learn-', ''); // e.g. "ai"
 
     const requestHeaders = new Headers(req.headers);
     requestHeaders.set('x-course-id', courseId);

@@ -246,7 +246,7 @@ export default function HomePage() {
                   />
                   <div className="absolute top-3 right-3 z-10">
                     <span className="bg-gradient-to-br from-yellow-400 via-amber-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
-                      ⭐ PRO
+                      💎 PAID
                     </span>
                   </div>
                 </div>

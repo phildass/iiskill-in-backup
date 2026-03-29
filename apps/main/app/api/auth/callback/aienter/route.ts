@@ -2,6 +2,22 @@ import { createClient } from '@/utils/supabase/server';
 import { NextResponse } from 'next/server';
 
 /**
+ * Allowlist of valid course IDs that can receive a purchase record.
+ * Must stay in sync with LIVE_COURSES in apps/main/app/courses/courses.data.ts.
+ */
+const VALID_COURSE_IDS = new Set([
+  'learn-ai',
+  'learn-developer',
+  'learn-management',
+  'learn-pr',
+  'learn-physics',
+  'learn-math',
+  'learn-chemistry',
+  'learn-geography',
+  'learn-apt',
+]);
+
+/**
  * GET /api/auth/callback/aienter
  *
  * Called by aienter.in after a successful payment.  Upserts a 'paid'
@@ -16,8 +32,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const courseId = searchParams.get('courseId');
 
-  // Require a courseId — without it we can't unlock anything
-  if (!courseId) {
+  // Require a courseId that matches a known course — prevents open redirects
+  if (!courseId || !VALID_COURSE_IDS.has(courseId)) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
@@ -47,9 +63,12 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error('[aienter callback] Failed to upsert purchase:', error.message);
-    // Still redirect — the Razorpay webhook will reconcile if needed
+    // Redirect to a holding page so the user sees something useful.
+    // The Razorpay webhook will reconcile the purchase record asynchronously.
+    return NextResponse.redirect(new URL('/dashboard?payment=pending', request.url));
   }
 
   // Redirect into the now-unlocked course dashboard
+  // courseId is validated against VALID_COURSE_IDS above — no open-redirect risk
   return NextResponse.redirect(`https://${courseId}.iiskills.in/dashboard`);
 }

@@ -63,7 +63,7 @@ export default function RegisterPage() {
     // 3. Clear any guest localStorage progress — DB-backed tracking takes over.
     GuestStorage.clear();
 
-    // 4. Redirect: PRO course → payment gateway, otherwise → dashboard
+    // 4. Redirect: PAID course → payment gateway, otherwise → dashboard
     if (courseId) {
       const paymentUrl = new URL("https://aienter.in/payments/iiskills");
       paymentUrl.searchParams.append("email", email);

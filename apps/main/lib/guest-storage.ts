@@ -3,7 +3,7 @@
  *
  * Allows visitors to accumulate progress through free courses without
  * creating an account.  When they eventually register (e.g. to buy a
- * PRO course) the register page calls `GuestStorage.clear()` so the
+ * PAID course) the register page calls `GuestStorage.clear()` so the
  * app can switch to DB-backed tracking seamlessly.
  *
  * Storage format (JSON):
