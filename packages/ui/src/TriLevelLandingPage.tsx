@@ -5,30 +5,6 @@ import Hero from './HeroManager';
 import Footer from './Footer';
 import AppLinksBar from './AppLinksBar';
 
-const LEVELS = [
-  {
-    id: 'basic',
-    label: 'Basic',
-    emoji: '🟢',
-    description: 'Build fundamental understanding from scratch',
-    color: 'bg-green-600 hover:bg-green-700',
-  },
-  {
-    id: 'intermediate',
-    label: 'Intermediate',
-    emoji: '🔵',
-    description: 'Apply concepts to real-world scenarios',
-    color: 'bg-blue-600 hover:bg-blue-700',
-  },
-  {
-    id: 'advanced',
-    label: 'Advanced',
-    emoji: '🟣',
-    description: 'Master-level expertise and certification',
-    color: 'bg-purple-600 hover:bg-purple-700',
-  },
-];
-
 export interface FeatureItem {
   emoji: string;
   title: string;
@@ -72,14 +48,6 @@ export default function TriLevelLandingPage({
   sampleUrl,
 }: TriLevelLandingPageProps) {
   const isPaid = !isFree;
-
-  const handleLevelClick = (level: (typeof LEVELS)[number]) => {
-    if (level.id === 'basic') {
-      window.location.href = '/modules/1/lesson/1';
-      return;
-    }
-    window.location.href = `/curriculum?level=${level.id}`;
-  };
 
   const sampleLessonUrl = sampleUrl ?? `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
 

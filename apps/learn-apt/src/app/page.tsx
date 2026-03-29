@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { TESTS } from '@/lib/tests';
 import { loadGuestResult } from '@/lib/guest';
 import type { GuestResult } from '@/lib/guest';
-import { AppLinksBar } from '@iiskills/ui';
+import { AppLinksBar, Hero } from '@iiskills/ui';
 
 export default function Home() {
   // Hydrate completion state from GuestStorage after mount (avoids SSR mismatch)
@@ -23,7 +23,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      {/* ── App nav strip (FREE badge + Curriculum + Start Learning) ── */}
+      {/* ── App nav strip (Curriculum + Start Learning) ── */}
       <AppLinksBar
         courseId="learn-apt"
         isPaid={false}
@@ -31,15 +31,18 @@ export default function Home() {
       />
 
       {/* ── Hero ──────────────────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-700 text-white py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-base mb-6">
-            ✨ FREE Course
+      <Hero appId="learn-apt" noOverlay className="h-[60vh] md:h-[70vh]">
+        <div className="text-white">
+          {/* FREE badge — shown once, in the hero only */}
+          <div className="mb-4">
+            <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-base shadow-lg">
+              ✨ FREE Course
+            </span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-4">
             Aptitude Test Battery 🧠
           </h1>
-          <p className="text-xl opacity-90 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl opacity-90 max-w-2xl leading-relaxed">
             8 comprehensive tests. Instant AI career analysis after every test.
             Your scores are saved privately in your browser.
           </p>
@@ -49,7 +52,22 @@ export default function Home() {
             </p>
           )}
         </div>
-      </div>
+      </Hero>
+
+      {/* ── CTA strip ─────────────────────────────────────────────── */}
+      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-8 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-lg mb-4 opacity-90">
+            Completely free — no account needed, start any test right now.
+          </p>
+          <Link
+            href="#curriculum"
+            className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition-all duration-200 text-base sm:text-lg"
+          >
+            ▶ Enter
+          </Link>
+        </div>
+      </section>
 
       {/* ── Test grid ─────────────────────────────────────────────── */}
       <div id="curriculum" className="max-w-6xl mx-auto px-4 py-12">
