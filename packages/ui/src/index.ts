@@ -30,3 +30,6 @@ export { LoginPrompt } from './LoginPrompt';
 
 export { default as Footer } from './Footer';
 export type { FooterProps } from './Footer';
+
+export { default as AppLinksBar } from './AppLinksBar';
+export type { AppLinksBarProps } from './AppLinksBar';

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import Hero from './HeroManager';
 import Footer from './Footer';
+import AppLinksBar from './AppLinksBar';
 import { useUser } from '@iiskills/hooks';
 
 const LEVELS = [
@@ -117,6 +118,13 @@ export default function TriLevelLandingPage({
 
   return (
     <>
+    {/* ── App nav strip (badge + sample + continue) ────────── */}
+    <AppLinksBar
+      courseId={appId}
+      isPaid={isPaid}
+      isUserPaid={isFree || isAdmin || hasAccess}
+      sampleUrl={sampleLessonUrl}
+    />
     <main className="min-h-screen">
       {/* ── Hero ─────────────────────────────────────────────── */}
       <Hero appId={appId} noOverlay className="h-[70vh] md:h-[80vh] lg:h-[90vh]">
