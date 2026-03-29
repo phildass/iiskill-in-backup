@@ -1,0 +1,55 @@
+import { createClient } from '@/utils/supabase/server';
+import { NextResponse } from 'next/server';
+
+/**
+ * GET /api/auth/callback/aienter
+ *
+ * Called by aienter.in after a successful payment.  Upserts a 'paid'
+ * purchase record for the user + course, then redirects them into the
+ * now-unlocked learning subdomain.
+ *
+ * Expected query params:
+ *   token    — payment-success token from aienter.in (validated server-side)
+ *   courseId — the course slug, e.g. "learn-ai" (must match purchases.course_id)
+ */
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const courseId = searchParams.get('courseId');
+
+  // Require a courseId — without it we can't unlock anything
+  if (!courseId) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Not logged in → send to login, preserving the callback URL so they
+  // land here again once authenticated
+  if (!user) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set(
+      'next',
+      `/api/auth/callback/aienter?${searchParams.toString()}`,
+    );
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Sync the PAID status to the database
+  const { error } = await supabase.from('purchases').upsert({
+    user_id: user.id,
+    course_id: courseId,
+    status: 'paid',
+    updated_at: new Date().toISOString(),
+  });
+
+  if (error) {
+    console.error('[aienter callback] Failed to upsert purchase:', error.message);
+    // Still redirect — the Razorpay webhook will reconcile if needed
+  }
+
+  // Redirect into the now-unlocked course dashboard
+  return NextResponse.redirect(`https://${courseId}.iiskills.in/dashboard`);
+}

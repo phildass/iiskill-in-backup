@@ -73,6 +73,11 @@ export default function TriLevelLandingPage({
 
   const isAdmin = user?.role === 'ADMIN';
   const isPaid = !isFree;
+  // For STUDENT users, check if this app is in their entitled courses list
+  const hasAccess =
+    isAdmin ||
+    (user?.role === 'STUDENT' &&
+      (user as { role: 'STUDENT'; entitledCourses: string[]; email: string }).entitledCourses.includes(appId));
 
   const [confirmLevel, setConfirmLevel] = useState<(typeof LEVELS)[number] | null>(null);
   const [certWarningChecked, setCertWarningChecked] = useState(false);
@@ -85,10 +90,16 @@ export default function TriLevelLandingPage({
   }, [confirmLevel]);
 
   const handleLevelClick = (level: (typeof LEVELS)[number]) => {
+    // Paid course, user has no access → send to register/payment
+    if (isPaid && !hasAccess) {
+      window.location.href = `https://iiskills.in/register?courseId=${appId}`;
+      return;
+    }
     if (level.id === 'basic') {
       window.location.href = '/modules/1/lesson/1';
       return;
     }
+    // Paid course, user has access but wants to skip levels → cert warning
     if (isPaid && !isAdmin) {
       setConfirmLevel(level);
       setCertWarningChecked(false);
@@ -123,12 +134,20 @@ export default function TriLevelLandingPage({
       <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex justify-center mb-4">
-            <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
-              🆓 Free Course
-            </span>
+            {isFree ? (
+              <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
+                🆓 Free Course
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
+                💎 PAID App
+              </span>
+            )}
           </div>
           <p className="text-lg mb-6 opacity-90">
-            Completely free — start learning today, no payment required.
+            {isFree
+              ? 'Completely free — start learning today, no payment required.'
+              : 'Premium course — register and pay once for lifetime access.'}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
@@ -138,12 +157,21 @@ export default function TriLevelLandingPage({
             >
               📖 Sample Lesson
             </Link>
-            <Link
-              href="/curriculum"
-              className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition-all duration-200 text-base sm:text-lg"
-            >
-              ▶ Enter
-            </Link>
+            {isFree || isAdmin || hasAccess ? (
+              <Link
+                href="/curriculum"
+                className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition-all duration-200 text-base sm:text-lg"
+              >
+                ▶ Enter
+              </Link>
+            ) : (
+              <Link
+                href={`https://iiskills.in/register?courseId=${appId}`}
+                className="inline-block bg-yellow-400 text-yellow-900 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-yellow-300 hover:shadow-xl transition-all duration-200 text-base sm:text-lg"
+              >
+                💳 Pay Now &amp; Start
+              </Link>
+            )}
           </div>
         </div>
       </section>
