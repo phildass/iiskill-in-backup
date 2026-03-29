@@ -23,7 +23,6 @@ interface NavLink {
  *  - Logged out:       Register, Login
  *  - Logged in:        My Dashboard, Certifications
  *  - ADMIN only:       Admin Panel  (+ ADMIN badge)
- *  - Paid user:        PAID USER badge
  *  - Logged in:        Sign Out
  *
  * All links use absolute iiskills.in URLs so the component works correctly
@@ -37,10 +36,6 @@ export default function Navbar() {
 
   const isLoggedIn = !loading && !!user;
   const isAdmin = user?.role === 'ADMIN';
-  const isPaidUser =
-    user?.role === 'STUDENT' &&
-    (user as { role: 'STUDENT'; entitledCourses: string[]; email: string }).entitledCourses
-      .length > 0;
 
   /** Build the ordered link list based on auth state. */
   const links: NavLink[] = [
@@ -152,13 +147,6 @@ export default function Navbar() {
                   </span>
                 )}
 
-                {/* PAID USER badge — shown when student has at least one active entitlement */}
-                {isPaidUser && (
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-200">
-                    PAID USER
-                  </span>
-                )}
-
                 {/* User name/email — shown when logged in */}
                 <span
                   className="text-xs text-gray-700 font-semibold border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
@@ -247,11 +235,6 @@ export default function Navbar() {
                     {isAdmin && (
                       <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                         ADMIN
-                      </span>
-                    )}
-                    {isPaidUser && (
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-200">
-                        PAID USER
                       </span>
                     )}
                   </div>

@@ -46,11 +46,6 @@ export default function Home() {
         {/* ── Gradient CTA strip ──────────────────────────────── */}
         <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="flex justify-center mb-4">
-              <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
-                💎 PAID App
-              </span>
-            </div>
             <p className="text-lg mb-6 opacity-90">
               Premium course — register and pay once for lifetime access.
             </p>

@@ -1,4 +1,5 @@
 import { getLessonsByCourse } from '@iiskills/content';
+import { GuestBanner } from '@iiskills/ui';
 import Link from 'next/link';
 
 const COURSE_ID = 'learn-math';
@@ -6,6 +7,7 @@ const COURSE_ID = 'learn-math';
 /**
  * Mathematics curriculum — full lesson listing.
  * Linked from the landing page "Enter" button.
+ * Open to all visitors — no auth required.
  */
 export default function CurriculumPage() {
   const lessons = getLessonsByCourse(COURSE_ID);
@@ -19,6 +21,8 @@ export default function CurriculumPage() {
         <h1 className="text-4xl font-bold">Mathematics</h1>
         <p className="mt-2 text-white/80">{lessons.length} lessons</p>
       </section>
+
+      <GuestBanner />
 
       <section className="max-w-4xl mx-auto py-10 px-8">
         <ul className="space-y-3">

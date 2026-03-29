@@ -158,18 +158,6 @@ export default function Footer({ appId }: FooterProps) {
           )}
         </div>
 
-        {/* ── Support notice ──────────────────────────────────────── */}
-        <p className="text-center">
-          Check your{' '}
-          <a href="https://iiskills.in/dashboard" className="text-blue-600 hover:underline">
-            Dashboard
-          </a>{' '}
-          for status updates. Support is handled via internal tickets.{' '}
-          <span className="text-gray-400">
-            (Requires login — even for free courses like Learn Aptitude.)
-          </span>
-        </p>
-
         {/* ── Brand links ─────────────────────────────────────────── */}
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
           <a href="https://iiskills.in" className="hover:text-blue-600 transition-colors" target="_blank" rel="noopener noreferrer">iiskills.in</a>

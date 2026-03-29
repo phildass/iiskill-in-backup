@@ -1,21 +1,74 @@
-import { TriLevelLandingPage } from '@iiskills/ui';
+import { AppLinksBar, Hero, Footer } from '@iiskills/ui';
+import Link from 'next/link';
+
+const FEATURES = [
+  { emoji: '⚛️', title: 'Atomic Theory',       description: "Understand atomic structure, electron configuration, and the periodic table's deep patterns" },
+  { emoji: '🔗', title: 'Chemical Bonding',    description: 'Master ionic, covalent, and metallic bonds and how they determine material properties' },
+  { emoji: '🧬', title: 'Organic Chemistry',   description: 'Explore carbon compounds, functional groups, reactions, and the chemistry of life' },
+  { emoji: '🏗️', title: 'Inorganic Chemistry', description: 'Study coordination compounds, transition metals, and non-organic chemical systems' },
+  { emoji: '📈', title: 'Physical Chemistry',  description: 'Connect thermodynamics, kinetics, and quantum mechanics to chemical phenomena' },
+  { emoji: '🔬', title: 'Analytical Chemistry',description: 'Learn techniques for identifying and quantifying chemical substances in samples' },
+];
 
 export default function Home() {
   return (
-    <TriLevelLandingPage
-      appId="learn-chemistry"
-      appName="Decode the Science of Matter 🧪"
-      headline="Explore the Building Blocks of Reality"
-      subheadline="From atoms and molecules to reactions and materials — chemistry shapes everything around us."
-      features={[
-        { emoji: '⚛️', title: 'Atomic Theory', description: 'Understand atomic structure, electron configuration, and the periodic table\'s deep patterns' },
-        { emoji: '🔗', title: 'Chemical Bonding', description: 'Master ionic, covalent, and metallic bonds and how they determine material properties' },
-        { emoji: '🧬', title: 'Organic Chemistry', description: 'Explore carbon compounds, functional groups, reactions, and the chemistry of life' },
-        { emoji: '🏗️', title: 'Inorganic Chemistry', description: 'Study coordination compounds, transition metals, and non-organic chemical systems' },
-        { emoji: '📈', title: 'Physical Chemistry', description: 'Connect thermodynamics, kinetics, and quantum mechanics to chemical phenomena' },
-        { emoji: '🔬', title: 'Analytical Chemistry', description: 'Learn techniques for identifying and quantifying chemical substances in samples' },
-      ]}
-      isFree={true}
-    />
+    <>
+      {/* isPaid=false → free course; isUserPaid=true → everyone can access */}
+      <AppLinksBar courseId="learn-chemistry" isPaid={false} isUserPaid={true} />
+      <main className="min-h-screen">
+
+        {/* ── Hero ────────────────────────────────────────────── */}
+        <Hero appId="learn-chemistry" noOverlay className="h-[70vh] md:h-[80vh] lg:h-[90vh]">
+          <div className="text-white">
+            <div className="mb-4">
+              <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-base shadow-lg">
+                ✨ FREE Course
+              </span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">
+              Explore the Building Blocks of Reality
+            </h1>
+            <p className="text-lg sm:text-xl leading-relaxed font-normal mb-4">
+              From atoms and molecules to reactions and materials — chemistry shapes everything around us.
+            </p>
+          </div>
+        </Hero>
+
+        {/* ── CTA ─────────────────────────────────────────────── */}
+        <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <p className="text-lg mb-6 opacity-90">
+              Completely free — start learning today, no payment required.
+            </p>
+            <Link
+              href="/curriculum"
+              className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition-all duration-200 text-base sm:text-lg"
+            >
+              ▶ Enter
+            </Link>
+          </div>
+        </section>
+
+        {/* ── Curriculum / Features ───────────────────────────── */}
+        <section id="curriculum" className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
+              What You&apos;ll Master
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-100">
+                  <div className="text-4xl mb-4">{f.emoji}</div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{f.title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{f.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+      </main>
+      <Footer appId="learn-chemistry" />
+    </>
   );
 }
