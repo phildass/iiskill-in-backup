@@ -208,6 +208,9 @@ for app in "${ORDER[@]}"; do
   fi
 done
 
+log "Hard-reset: clearing apps/main/.next to avoid stale standalone build cache"
+rm -rf "${REPO_DIR}/apps/main/.next"
+
 log "Build apps one-by-one (Yarn workspaces)"
 for app in "${ORDER[@]}"; do
   ws="${WORKSPACE_PREFIX}/${WORKSPACE_NAME[$app]}"

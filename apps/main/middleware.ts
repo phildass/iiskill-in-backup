@@ -10,6 +10,9 @@ function deriveSessionToken(password: string): string {
  * Middleware — server-side route protection for apps/main.
  *
  * Rules:
+ *  0. If the request comes from a learn-* subdomain, inject an x-course-id
+ *     header so auth pages and API routes know which course the user is
+ *     accessing (fixes "Something went wrong" redirect loops on sub-apps).
  *  1. If OTP_DISABLED=true, block any /api/otp/* routes with a 400 and
  *     clear error message.
  *  2. /admin/* routes require a valid admin_session cookie.
@@ -17,6 +20,35 @@ function deriveSessionToken(password: string): string {
  */
 export function middleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
+  const hostname = req.headers.get('host') || '';
+
+  // ── Subdomain course-context injection ─────────────────────────────────────
+  // When a user arrives from learn-<courseId>.iiskills.in, propagate the
+  // course ID as a request header so downstream pages/routes can use it for
+  // return-URL construction without losing context.
+  if (hostname.includes('learn-')) {
+    const subdomain = hostname.split('.')[0]; // e.g. "learn-ai"
+    const courseId = subdomain.replace('learn-', '');
+
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set('x-course-id', courseId);
+
+    // Re-run remaining guards with the enriched request headers.
+    // (OTP guard is applied below before returning.)
+
+    // ── OTP_DISABLED guard (enriched path) ──────────────────────────────────
+    if (process.env.OTP_DISABLED === 'true' && pathname.startsWith('/api/otp')) {
+      return NextResponse.json(
+        {
+          error:
+            'OTP is disabled. Please start payment from iiskills.in so a payment token is included.',
+        },
+        { status: 400 },
+      );
+    }
+
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   // ── OTP_DISABLED guard ──────────────────────────────────────────────────────
   // No OTP UI pages or endpoints should be reachable when OTP is disabled.
@@ -61,6 +93,6 @@ export function middleware(req: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/api/otp/:path*'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };
 

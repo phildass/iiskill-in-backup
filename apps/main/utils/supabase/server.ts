@@ -5,8 +5,8 @@ import { cookies } from 'next/headers';
  * Server-side Supabase client for Route Handlers and Server Components.
  * Uses the standard SSR cookie pattern required for session persistence.
  */
-export function createClient() {
-  const cookieStore = cookies();
+export async function createClient() {
+  const cookieStore = await cookies();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
