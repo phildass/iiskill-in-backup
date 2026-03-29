@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LIVE_COURSES, UPCOMING_COURSES } from './courses.data';
+import CourseActionButton from '@/components/CourseActionButton';
+import ComingSoonButton from '@/components/courses/ComingSoonButton';
 
 export const metadata: Metadata = {
   title: 'All Courses — iiskills',
