@@ -10,9 +10,13 @@ export const metadata: Metadata = {
   description: '2,400 structured lessons across 8 disciplines plus Aptitude training.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/images/iiskills.png',
-    shortcut: '/images/iiskills.png',
-    apple: '/images/iiskills.png',
+    icon: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+    shortcut: 'https://iiskills.in/images/iiskills.png',
+    apple: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
   },
 };
 

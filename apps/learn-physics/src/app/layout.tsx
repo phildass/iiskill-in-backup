@@ -8,6 +8,15 @@ export const metadata: Metadata = {
   title: 'iiskills — Physics | Skilling India',
   description: 'Understand mechanics, thermodynamics, electromagnetism, and quantum theory.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+    shortcut: 'https://iiskills.in/images/iiskills.png',
+    apple: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
