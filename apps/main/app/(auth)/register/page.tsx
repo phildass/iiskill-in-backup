@@ -69,16 +69,16 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Full Name</label>
-            <input name="fullName" type="text" required className="w-full px-3 py-2 border rounded-md" placeholder="John Doe" />
+            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">Full Name</label>
+            <input id="fullName" name="fullName" type="text" required className="w-full px-3 py-2 border rounded-md" placeholder="John Doe" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
-            <input name="email" type="email" required className="w-full px-3 py-2 border rounded-md" placeholder="you@example.com" />
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+            <input id="email" name="email" type="email" required className="w-full px-3 py-2 border rounded-md" placeholder="you@example.com" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
-            <input name="password" type="password" required className="w-full px-3 py-2 border rounded-md" placeholder="••••••••" />
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+            <input id="password" name="password" type="password" required className="w-full px-3 py-2 border rounded-md" placeholder="••••••••" />
           </div>
           <button
             type="submit"
