@@ -11,6 +11,13 @@ export interface CourseAccessResult {
   isAdmin: boolean;
   /** Set when the user is on a 24-hour temporary grace pass. */
   graceExpiry: Date | null;
+  /**
+   * How the grace pass was granted.
+   * 'payment' = auto-granted on payment delay.
+   * 'support'  = manually granted by an admin via a support ticket.
+   * null       = not on a grace pass.
+   */
+  graceSource: 'payment' | 'support' | null;
 }
 
 /**
