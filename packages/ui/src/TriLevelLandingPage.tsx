@@ -46,6 +46,8 @@ export interface TriLevelLandingPageProps {
   heroImage?: string | null;
   sampleModuleId?: number;
   sampleLessonId?: number;
+  /** Override the computed sample lesson URL (e.g. "/sample" for apps that use a named route). */
+  sampleUrl?: string;
 }
 
 /**
@@ -67,6 +69,7 @@ export default function TriLevelLandingPage({
   isFree = true,
   sampleModuleId = 1,
   sampleLessonId = 1,
+  sampleUrl,
 }: TriLevelLandingPageProps) {
   const isPaid = !isFree;
 
@@ -78,7 +81,7 @@ export default function TriLevelLandingPage({
     window.location.href = `/curriculum?level=${level.id}`;
   };
 
-  const sampleLessonUrl = `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
+  const sampleLessonUrl = sampleUrl ?? `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
 
   return (
     <>
