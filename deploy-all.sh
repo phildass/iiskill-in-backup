@@ -211,6 +211,19 @@ done
 log "Hard-reset: clearing apps/main/.next to avoid stale standalone build cache"
 rm -rf "${REPO_DIR}/apps/main/.next"
 
+log "Favicon sync: copying apps/main/public/favicon.ico into every apps/learn-*/public/"
+MAIN_FAVICON="${REPO_DIR}/apps/main/public/favicon.ico"
+if [[ -f "${MAIN_FAVICON}" ]]; then
+  for learn_app_dir in "${REPO_DIR}"/apps/learn-*/; do
+    public_dir="${learn_app_dir}public"
+    mkdir -p "${public_dir}"
+    cp "${MAIN_FAVICON}" "${public_dir}/favicon.ico"
+    log "  Copied favicon.ico → ${public_dir}/favicon.ico"
+  done
+else
+  log "  WARNING: ${MAIN_FAVICON} not found — skipping favicon sync"
+fi
+
 log "Build apps one-by-one (Yarn workspaces)"
 for app in "${ORDER[@]}"; do
   ws="${WORKSPACE_PREFIX}/${WORKSPACE_NAME[$app]}"
