@@ -47,7 +47,10 @@ function timingSafeEqual(a: string, b: string): boolean {
  *     accessing (fixes "Something went wrong" redirect loops on sub-apps).
  *  1. If OTP_DISABLED=true, block any /api/otp/* routes with a 400 and
  *     clear error message.
- *  2. /admin/* routes require a valid admin_session cookie.
+ *  2. /dashboard/* and /api/tickets/* routes require a Supabase session or
+ *     admin_session cookie.  Unauthenticated requests are redirected to
+ *     /login?next=/dashboard (preserving the intent).
+ *  3. /admin/* routes require a valid admin_session cookie.
  *     Unauthenticated requests are redirected to /admin (the login form).
  *     Any error during token verification redirects to /admin (never crashes).
  */
@@ -80,6 +83,26 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
       { error: 'OTP is disabled. Please start payment from iiskills.in so a payment token is included.' },
       { status: 400 },
     );
+  }
+
+  // ── Dashboard + Ticket API route guard ─────────────────────────────────────
+  // These routes are strictly for registered users.  Any unauthenticated
+  // attempt is redirected to /login?next=/dashboard.
+  const isDashboardRoute = pathname.startsWith('/dashboard');
+  const isTicketApiRoute = pathname.startsWith('/api/tickets');
+
+  if (isDashboardRoute || isTicketApiRoute) {
+    const hasSbSession = req.cookies.getAll().some(
+      (c) => c.name.startsWith('sb-') && c.name.endsWith('-auth-token'),
+    );
+    const hasAdminSession = req.cookies.has('admin_session');
+
+    if (!hasSbSession && !hasAdminSession) {
+      const loginUrl = req.nextUrl.clone();
+      loginUrl.pathname = '/login';
+      loginUrl.searchParams.set('next', '/dashboard');
+      return NextResponse.redirect(loginUrl);
+    }
   }
 
   // ── Admin route guard ───────────────────────────────────────────────────────

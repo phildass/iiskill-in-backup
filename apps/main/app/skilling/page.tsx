@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import GetHelpButton from './GetHelpButton';
 
 export const metadata: Metadata = {
   title: 'Skilling India — iiskills',
@@ -167,12 +168,7 @@ export default function SkillingPage() {
         <section className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-center">
           <p className="text-xl font-bold text-blue-900 mb-2">Need Help?</p>
           <p className="text-blue-800 mb-5">{SUPPORT_TEXT}</p>
-          <Link
-            href="/dashboard/tickets"
-            className="inline-block bg-primary text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition"
-          >
-            Open My Dashboard →
-          </Link>
+          <GetHelpButton />
         </section>
 
       </article>

@@ -172,6 +172,11 @@ function RegisterForm() {
             courses. Though we have Google sign-in, we suggest you register here for a more
             streamlined experience.
           </p>
+          <p className="mt-2">
+            🎫 <strong>Support tickets</strong> are available to all registered users — including
+            those on the free <strong>Learn Aptitude</strong> course. Register below to unlock
+            the dashboard and raise tickets whenever you need help.
+          </p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">

@@ -164,7 +164,10 @@ export default function Footer({ appId }: FooterProps) {
           <a href="https://iiskills.in/dashboard" className="text-blue-600 hover:underline">
             Dashboard
           </a>{' '}
-          for status updates. Support is handled via internal tickets.
+          for status updates. Support is handled via internal tickets.{' '}
+          <span className="text-gray-400">
+            (Requires login — even for free courses like Learn Aptitude.)
+          </span>
         </p>
 
         {/* ── Brand links ─────────────────────────────────────────── */}
