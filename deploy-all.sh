@@ -68,7 +68,7 @@ EOF
 declare -A PORTS=(
   ["main"]="3000"
   ["web"]="3001"
-  ["learn-ai"]="3002"
+  ["learn-ai"]="3003"
   ["learn-chemistry"]="3005"
   ["learn-developer"]="3006"
   ["learn-geography"]="3007"
@@ -170,6 +170,36 @@ log "Stopping PM2 apps (targeted, best-effort — preserves aienter.in and any o
 for pm2_name in "${PM2_APP_NAMES[@]}"; do
   pm2 stop "${pm2_name}" >/dev/null 2>&1 || true
 done
+
+# ── PORT CONFLICT PRE-CHECK ───────────────────────────────────────────────────
+# Before we try to bind our apps, verify none of the assigned ports are already
+# held by a non-iiskills process (e.g. aienter.in on port 3002).
+# This catches misconfigurations early — before a failed `next start` silently
+# falls back and serves wrong content.
+log "Pre-deploy port conflict check (ensuring iiskills ports are free)"
+PORT_CONFLICT=0
+for app in "${ORDER[@]}"; do
+  port="${PORTS[$app]}"
+  # Use ss (preferred) or netstat to check if the port is already bound.
+  if command -v ss &>/dev/null; then
+    _owner=$(ss -tulpn 2>/dev/null | grep ":${port} " | awk '{print $NF}' || true)
+  else
+    _owner=$(netstat -tulpn 2>/dev/null | grep ":${port} " | awk '{print $NF}' || true)
+  fi
+  if [[ -n "${_owner}" ]]; then
+    log "  ⚠️  Port ${port} (${app}) is already in use: ${_owner}"
+    log "     If this is aienter.in, update PORTS[${app}] to a free port and re-deploy."
+    PORT_CONFLICT=1
+  else
+    log "  ✅  Port ${port} (${app}) is free"
+  fi
+done
+if [[ "${PORT_CONFLICT}" -eq 1 ]]; then
+  log "ERROR: One or more iiskills ports are already occupied by another process."
+  log "       Aborting deploy to prevent serving wrong content."
+  log "       Fix: choose free ports in the PORTS map and update ecosystem.config.js."
+  exit 1
+fi
 
 log "Disabling nginx sites for *${DOMAIN_ROOT} (remove from sites-enabled ONLY)"
 # Safer than matching everything: only remove entries in sites-enabled.

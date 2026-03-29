@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { TESTS } from '@/lib/tests';
 import { loadGuestResult } from '@/lib/guest';
 import type { GuestResult } from '@/lib/guest';
-import { AppLinksBar, Hero } from '@iiskills/ui';
+import { AppLinksBar, Hero, Footer } from '@iiskills/ui';
 import { useUser } from '@iiskills/hooks';
 
 const MAIN_TICKETS_URL = 'https://iiskills.in/dashboard/tickets';
@@ -28,6 +28,7 @@ export default function Home() {
   const completedCount = Object.values(results).filter(Boolean).length;
 
   return (
+    <>
     <main className="min-h-screen bg-gray-50">
       {/* ── App nav strip (Curriculum + Start Learning) ── */}
       <AppLinksBar
@@ -181,5 +182,7 @@ export default function Home() {
         </div>
       </section>
     </main>
+    <Footer appId="learn-apt" />
+    </>
   );
 }

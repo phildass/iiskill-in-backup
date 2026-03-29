@@ -110,13 +110,18 @@ function RegisterForm() {
       return;
     }
 
-    // Update profiles table with additional fields available in the schema
+    // Update profiles table with all location fields available in the schema
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase
           .from("profiles")
-          .update({ full_name: fullName, state: selectedState })
+          .update({
+            full_name: fullName,
+            state: selectedState,
+            district: selectedDistrict || null,
+            taluk: taluk.trim() || null,
+          })
           .eq("id", user.id);
       }
     } catch (profileErr) {
