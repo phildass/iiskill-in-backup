@@ -54,7 +54,7 @@ export default function Home() {
       {/* ── Test grid ─────────────────────────────────────────────── */}
       <div id="curriculum" className="max-w-6xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">
-          Choose Your Test
+          Your 8-Test Battery
         </h2>
         <p className="text-center text-gray-500 text-sm mb-10">
           Each test includes an AI career report. Guest mode — zero friction, no account needed.
