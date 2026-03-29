@@ -9,9 +9,13 @@ export const metadata: Metadata = {
   description: 'Master AI, machine learning, and neural networks through 300 structured lessons.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/images/iiskills.png',
-    shortcut: '/images/iiskills.png',
-    apple: '/images/iiskills.png',
+    icon: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+    shortcut: 'https://iiskills.in/images/iiskills.png',
+    apple: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
   },
 };
 

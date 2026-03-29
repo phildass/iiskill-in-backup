@@ -8,6 +8,15 @@ export const metadata: Metadata = {
   title: 'iiskills — Business Management | Skilling India',
   description: 'Learn leadership, strategy, operations, and organisational skills.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+    shortcut: 'https://iiskills.in/images/iiskills.png',
+    apple: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

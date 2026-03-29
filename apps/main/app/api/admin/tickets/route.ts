@@ -3,10 +3,15 @@ import { createClient } from '@supabase/supabase-js';
 import { getRequestUser } from '@/app/lib/auth';
 
 function getAdminClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    throw new Error(
+      '[admin/tickets] NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set. ' +
+      'Ensure these are present in your environment before starting the server.',
+    );
+  }
+  return createClient(url, key);
 }
 
 const VALID_STATUSES = new Set(['NOT_SEEN_YET', 'UNDER_REVIEW', 'RESOLVED']);
@@ -34,7 +39,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  const supabaseAdmin = getAdminClient();
+  let supabaseAdmin;
+  try {
+    supabaseAdmin = getAdminClient();
+  } catch (e: unknown) {
+    console.error('[admin/tickets GET]', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 });
+  }
   const { searchParams } = new URL(req.url);
   const statusFilter = searchParams.get('status');
 
@@ -46,7 +57,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   let query = supabaseAdmin
     .from('tickets')
-    .select('*, ticket_replies(id, sender_role, body, created_at)')
+    .select('*, ticket_replies(id, sender_role, body, reply_en, reply_translated, original_content, translated_content_en, created_at)')
     .order('created_at', { ascending: true });
 
   if (statusFilter === 'open') {
@@ -104,7 +115,13 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const supabaseAdmin = getAdminClient();
+  let supabaseAdmin;
+  try {
+    supabaseAdmin = getAdminClient();
+  } catch (e: unknown) {
+    console.error('[admin/tickets PATCH]', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 });
+  }
   const { data, error } = await supabaseAdmin
     .from('tickets')
     .update({ status })

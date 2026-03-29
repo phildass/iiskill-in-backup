@@ -8,6 +8,15 @@ export const metadata: Metadata = {
   title: 'iiskills — Web Development | Skilling India',
   description: 'Build modern web apps with HTML, CSS, JavaScript, and the latest frameworks.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+    shortcut: 'https://iiskills.in/images/iiskills.png',
+    apple: [
+      { url: 'https://iiskills.in/images/iiskills.png', href: 'https://iiskills.in/images/iiskills.png' },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

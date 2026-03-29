@@ -13,7 +13,7 @@ export type { HeroProps, SecondaryImageProps } from './HeroManager';
 export { default as TriLevelLandingPage } from './TriLevelLandingPage';
 export type { TriLevelLandingPageProps, FeatureItem } from './TriLevelLandingPage';
 
-export { default as Navbar, MARQUEE_TEXT } from './Navbar';
+export { default as Navbar } from './Navbar';
 
 export { default as UserRow } from './UserRow';
 
@@ -30,3 +30,6 @@ export { LoginPrompt } from './LoginPrompt';
 
 export { default as Footer } from './Footer';
 export type { FooterProps } from './Footer';
+
+export { default as AppLinksBar } from './AppLinksBar';
+export type { AppLinksBarProps } from './AppLinksBar';

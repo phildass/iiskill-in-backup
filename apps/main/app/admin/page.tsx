@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@iiskills/hooks';
+import GracePeriodManager from '@/components/GracePeriodManager';
 
 const ALL_SITES = [
   { name: 'Learn Physics', subdomain: 'learn-physics.iiskills.in', slug: 'learn-physics' },
@@ -301,6 +302,12 @@ export default function AdminDashboard() {
             <p className="text-sm text-gray-600">{item.desc}</p>
           </Link>
         ))}
+      </div>
+
+      {/* ── Grace Period Manager ──────────────────────────── */}
+      <h2 className="text-2xl font-bold text-primary mb-6">Grace Period Manager</h2>
+      <div className="mb-12">
+        <GracePeriodManager />
       </div>
 
       {/* ── Multi-Site Management ─────────────────────────── */}

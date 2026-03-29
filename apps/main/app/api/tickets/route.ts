@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getRequestUser } from '@/app/lib/auth';
+import { translateToEnglish } from '@/lib/translate';
 
 /** Monthly ticket limits by user type. */
 const MONTHLY_LIMIT_FREE = 1;
@@ -42,7 +43,7 @@ export async function GET(): Promise<NextResponse> {
 
   const { data, error } = await supabaseAdmin
     .from('tickets')
-    .select('*, ticket_replies(id, sender_role, body, created_at)')
+    .select('*, ticket_replies(id, sender_role, body, reply_en, reply_translated, original_content, translated_content_en, created_at)')
     .eq('user_id', user.userId)
     .order('created_at', { ascending: false });
 
@@ -128,6 +129,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   // ── Create ticket ─────────────────────────────────────────────────────────────
   const supabaseAdmin = getAdminClient();
+
+  // Detect language and translate the free-text content to English for admin view
+  const contentToTranslate =
+    category === 'Other' && other_text
+      ? other_text.trim()
+      : category;
+
+  const translation = await translateToEnglish(contentToTranslate);
+
   const { data: ticket, error: insertErr } = await supabaseAdmin
     .from('tickets')
     .insert({
@@ -137,6 +147,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       course_app_id: course_app_id ?? null,
       proof_object_path: proof_object_path ?? null,
       status: 'NOT_SEEN_YET',
+      // Translation columns (from migration 012 + 013)
+      original_content: contentToTranslate,
+      translated_content_en: translation.alreadyEnglish ? null : translation.translatedText,
+      detected_lang: translation.detectedLang,
     })
     .select()
     .single();
