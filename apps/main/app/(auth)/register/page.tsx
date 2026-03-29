@@ -63,7 +63,7 @@ function RegisterForm() {
     const purpose = formData.get("purpose") as string;
     const fullName = `${firstName} ${lastName}`.trim();
 
-    // Client-side password validation
+    // Client-side password validation — pwError state is kept in sync via onChange
     if (!isValidPassword(password)) {
       setPwError("Password must be at least 8 characters and include both letters and numbers.");
       return;
@@ -119,8 +119,9 @@ function RegisterForm() {
           .update({ full_name: fullName, state: selectedState })
           .eq("id", user.id);
       }
-    } catch {
+    } catch (profileErr) {
       // Non-fatal — profile updated via trigger with full_name at minimum
+      console.warn("[register] profile update failed:", profileErr);
     }
 
     GuestStorage.clear();

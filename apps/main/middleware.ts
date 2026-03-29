@@ -1,9 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHmac } from 'crypto';
 
-/** Must match the derivation in /api/admin/login/route.ts */
-function deriveSessionToken(password: string): string {
-  return createHmac('sha256', password).update('iiskills_admin_session_v1').digest('hex');
+/**
+ * Derives the same session token as /api/admin/login/route.ts but using the
+ * Web Crypto API (SubtleCrypto) instead of Node's `crypto` module.
+ *
+ * Edge Runtime does NOT support Node built-ins such as `createHmac`.
+ * This function produces an identical HMAC-SHA-256 hex digest so that tokens
+ * set by the login API route remain valid in the middleware check.
+ */
+async function deriveSessionToken(password: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(password),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('iiskills_admin_session_v1'));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Constant-time string comparison — prevents timing attacks when verifying
+ * session tokens. Early return on length mismatch is safe here because the
+ * token length (64 hex chars from HMAC-SHA-256) is not secret; only the
+ * content is. The XOR loop runs in O(n) regardless of where bytes differ.
+ */
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 /**
@@ -17,37 +49,24 @@ function deriveSessionToken(password: string): string {
  *     clear error message.
  *  2. /admin/* routes require a valid admin_session cookie.
  *     Unauthenticated requests are redirected to /admin (the login form).
+ *     Any error during token verification redirects to /admin (never crashes).
  */
-export function middleware(req: NextRequest): NextResponse {
+export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
   const hostname = req.headers.get('host') || '';
 
   // ── Subdomain course-context injection ─────────────────────────────────────
-  // When a user arrives from learn-<courseId>.iiskills.in, propagate the
-  // course ID as a request header so downstream pages/routes can use it for
-  // return-URL construction without losing context.
-  // Guard: only act on hostnames that genuinely match the learn-*.iiskills.in
-  // pattern to avoid producing a spurious x-course-id on localhost or other
-  // non-subdomain hosts (e.g. hostname "localhost:3000" must not become
-  // courseId "localhost:3000").
   const learnSubdomainMatch = /^(learn-[a-z0-9-]+)\.iiskills\.in$/i.exec(hostname);
   if (learnSubdomainMatch) {
-    const subdomain = learnSubdomainMatch[1]; // e.g. "learn-ai"
-    const courseId = subdomain.replace('learn-', ''); // e.g. "ai"
+    const subdomain = learnSubdomainMatch[1];
+    const courseId = subdomain.replace('learn-', '');
 
     const requestHeaders = new Headers(req.headers);
     requestHeaders.set('x-course-id', courseId);
 
-    // Re-run remaining guards with the enriched request headers.
-    // (OTP guard is applied below before returning.)
-
-    // ── OTP_DISABLED guard (enriched path) ──────────────────────────────────
     if (process.env.OTP_DISABLED === 'true' && pathname.startsWith('/api/otp')) {
       return NextResponse.json(
-        {
-          error:
-            'OTP is disabled. Please start payment from iiskills.in so a payment token is included.',
-        },
+        { error: 'OTP is disabled. Please start payment from iiskills.in so a payment token is included.' },
         { status: 400 },
       );
     }
@@ -56,13 +75,9 @@ export function middleware(req: NextRequest): NextResponse {
   }
 
   // ── OTP_DISABLED guard ──────────────────────────────────────────────────────
-  // No OTP UI pages or endpoints should be reachable when OTP is disabled.
   if (process.env.OTP_DISABLED === 'true' && pathname.startsWith('/api/otp')) {
     return NextResponse.json(
-      {
-        error:
-          'OTP is disabled. Please start payment from iiskills.in so a payment token is included.',
-      },
+      { error: 'OTP is disabled. Please start payment from iiskills.in so a payment token is included.' },
       { status: 400 },
     );
   }
@@ -71,7 +86,8 @@ export function middleware(req: NextRequest): NextResponse {
   if (pathname.startsWith('/admin/') || pathname === '/admin') {
     const adminPassword = process.env.ADMIN_PASSWORD;
 
-    // Dev mode: no password configured → allow all
+    // Dev mode: no password configured → allow through (login form shows a
+    // misconfigured banner when it calls the API and receives a 500).
     if (!adminPassword) return NextResponse.next();
 
     const sessionCookie = req.cookies.get('admin_session');
@@ -84,8 +100,19 @@ export function middleware(req: NextRequest): NextResponse {
       return NextResponse.next();
     }
 
-    const expectedToken = deriveSessionToken(adminPassword);
-    if (sessionCookie.value !== expectedToken) {
+    // Wrap token derivation + comparison in try-catch so any unexpected error
+    // (e.g. malformed env var) produces a clean redirect instead of a 500.
+    try {
+      const expectedToken = await deriveSessionToken(adminPassword);
+      if (!timingSafeEqual(sessionCookie.value, expectedToken)) {
+        const url = req.nextUrl.clone();
+        url.pathname = '/admin';
+        const response = NextResponse.redirect(url);
+        response.cookies.delete('admin_session');
+        return response;
+      }
+    } catch {
+      // Token derivation failed — redirect to login rather than crashing.
       const url = req.nextUrl.clone();
       url.pathname = '/admin';
       const response = NextResponse.redirect(url);

@@ -128,3 +128,29 @@ test('admin login route reads ADMIN_PASSWORD from process.env (server-side)', ()
     'admin login route must read ADMIN_PASSWORD from process.env (server-side only)',
   );
 });
+
+test("middleware does not import Node's crypto module (Edge Runtime compatibility)", () => {
+  const src = readRepo('apps/main/middleware.ts');
+  assert.ok(
+    !src.includes("from 'crypto'") && !src.includes('from "crypto"'),
+    "middleware.ts must not import from Node's 'crypto' module — Edge Runtime only supports Web APIs. " +
+    "Use crypto.subtle (SubtleCrypto) instead.",
+  );
+});
+
+test('middleware uses async deriveSessionToken with SubtleCrypto (Web Crypto API)', () => {
+  const src = readRepo('apps/main/middleware.ts');
+  assert.ok(
+    src.includes('crypto.subtle'),
+    'middleware.ts must use crypto.subtle (Web Crypto API) for HMAC derivation, not Node crypto',
+  );
+});
+
+test('middleware wraps admin token verification in try-catch to prevent 500 crashes', () => {
+  const src = readRepo('apps/main/middleware.ts');
+  // The try-catch must appear in the admin guard section
+  assert.ok(
+    src.includes('try {') && src.includes('} catch {'),
+    'middleware.ts must wrap token verification in try-catch so errors produce a redirect, not a crash',
+  );
+});

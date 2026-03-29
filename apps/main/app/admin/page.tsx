@@ -33,11 +33,13 @@ interface SiteStat {
 function AdminLoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [serverMisconfigured, setServerMisconfigured] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setServerMisconfigured(false);
     setSubmitting(true);
 
     try {
@@ -51,6 +53,9 @@ function AdminLoginForm() {
       if (res.ok) {
         // Reload so the UserProvider re-fetches /api/me with the new cookie
         window.location.reload();
+      } else if (res.status === 500) {
+        // Detect missing ADMIN_PASSWORD or other server-side misconfiguration
+        setServerMisconfigured(true);
       } else {
         const data = await res.json().catch(() => ({}));
         setError((data as { error?: string }).error ?? 'Login failed. Please try again.');
@@ -60,6 +65,52 @@ function AdminLoginForm() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  // ── Server Misconfigured banner ────────────────────────────────────────────
+  if (serverMisconfigured) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral px-4">
+        <div className="w-full max-w-lg">
+          <div className="bg-white rounded-2xl shadow-xl border-2 border-red-300 overflow-hidden">
+            <div className="bg-red-600 px-8 py-6">
+              <div className="text-4xl mb-2 text-center">⚠️</div>
+              <h1 className="text-2xl font-bold text-white text-center">Server Misconfigured</h1>
+              <p className="text-red-100 text-sm text-center mt-1">
+                Admin login is not available right now
+              </p>
+            </div>
+            <div className="px-8 py-8 space-y-4">
+              <p className="text-gray-700 text-sm leading-relaxed">
+                The <code className="bg-gray-100 px-1 rounded font-mono">ADMIN_PASSWORD</code>{' '}
+                environment variable is not set on this server. The admin dashboard cannot
+                authenticate without it.
+              </p>
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800 space-y-2">
+                <p className="font-semibold">To fix this:</p>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Set <code className="bg-amber-100 px-1 rounded font-mono">ADMIN_PASSWORD</code> in your <code className="bg-amber-100 px-1 rounded font-mono">skills.env</code> file</li>
+                  <li>Run <code className="bg-amber-100 px-1 rounded font-mono">./deploy-all.sh</code> to reload the process with the updated env</li>
+                  <li>Verify with <code className="bg-amber-100 px-1 rounded font-mono">pm2 env main | grep ADMIN</code></li>
+                </ol>
+              </div>
+              <button
+                type="button"
+                onClick={() => setServerMisconfigured(false)}
+                className="w-full mt-4 text-sm text-primary hover:underline"
+              >
+                ← Try again
+              </button>
+            </div>
+          </div>
+          <p className="text-center text-xs text-gray-400 mt-4">
+            <Link href="/" className="hover:text-primary transition-colors">
+              ← Back to iiskills.in
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -129,12 +180,13 @@ export default function AdminDashboard() {
   });
   const [siteStats, setSiteStats] = useState<Record<string, SiteStat>>({});
   const [openTickets, setOpenTickets] = useState(0);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const isAdmin = user?.role === 'ADMIN';
 
   const fetchContentStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/content-stats');
+      const res = await fetch('/api/admin/content-stats', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         setStats({
@@ -150,21 +202,25 @@ export default function AdminDashboard() {
           },
         );
         setSiteStats(lookup);
+      } else if (res.status === 500) {
+        // Any 500 from an admin endpoint means server misconfiguration
+        setFetchError('Server misconfigured — ADMIN_PASSWORD may be missing. Stats unavailable.');
       }
     } catch {
-      // non-fatal
+      // Network error — non-fatal, stats stay at zero
     }
   }, []);
 
   const fetchOpenTickets = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/tickets?status=open');
+      const res = await fetch('/api/admin/tickets?status=open', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         setOpenTickets(data.openCount ?? 0);
       }
+      // Non-ok responses are non-fatal; ticket count stays at 0
     } catch {
-      // non-fatal
+      // Network error — non-fatal
     }
   }, []);
 
@@ -221,6 +277,17 @@ export default function AdminDashboard() {
       <p className="text-gray-600 mb-8">
         Manage all iiskills.in sites and content from one central location
       </p>
+
+      {/* ── Server misconfiguration warning ───────────────── */}
+      {fetchError && (
+        <div className="mb-8 bg-amber-50 border border-amber-300 rounded-xl px-5 py-4 flex items-start gap-3">
+          <span className="text-amber-500 text-xl mt-0.5" aria-hidden="true">⚠️</span>
+          <div>
+            <p className="font-semibold text-amber-800 text-sm">Server Misconfigured</p>
+            <p className="text-amber-700 text-sm mt-0.5">{fetchError}</p>
+          </div>
+        </div>
+      )}
 
       {/* ── Statistics Cards ──────────────────────────────── */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
