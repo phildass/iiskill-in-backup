@@ -137,7 +137,6 @@ export default function Navbar() {
               width={40}
               height={40}
             />
-            <span className="text-primary font-extrabold text-xl tracking-tight">iiskills</span>
           </a>
 
           {/* ── Desktop nav ────────────────────────────────────── */}
