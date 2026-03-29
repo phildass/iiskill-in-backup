@@ -168,14 +168,8 @@ function RegisterForm() {
         <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-6 text-sm text-blue-800">
           <p className="font-semibold mb-1">📝 A note from iiskills</p>
           <p>
-            We request you to use your <strong>real name</strong> if you wish to take certification
-            courses. Though we have Google sign-in, we suggest you register here for a more
-            streamlined experience.
-          </p>
-          <p className="mt-2">
-            🎫 <strong>Support tickets</strong> are available to all registered users — including
-            those on the free <strong>Learn Aptitude</strong> course. Register below to unlock
-            the dashboard and raise tickets whenever you need help.
+            Though we have Google sign-in, we suggest you register here for a more streamlined
+            experience. Support tickets require registration.
           </p>
         </div>
 
