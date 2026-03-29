@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import type { AptitudeTest } from '@/lib/tests';
 import { loadGuestResult, saveGuestResult } from '@/lib/guest';
 import { getAIAnalysis } from '@/lib/analysis';
@@ -68,12 +69,12 @@ function AIReportModal({ score, total, testTitle, analysis, onRetake }: ModalPro
             >
               Retake to Improve Score
             </button>
-            <a
+            <Link
               href="/"
               className="flex-1 text-center bg-white border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition text-sm"
             >
               ← All Tests
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -182,12 +183,12 @@ export default function AptitudeQuiz({ test }: Props) {
           >
             {prevResult ? 'Retake Test' : 'Start Test'} →
           </button>
-          <a
+          <Link
             href="/"
             className="bg-white border border-gray-300 text-gray-700 px-8 py-4 rounded-lg font-semibold hover:bg-gray-50 transition text-lg"
           >
             ← All Tests
-          </a>
+          </Link>
         </div>
       </div>
     );
