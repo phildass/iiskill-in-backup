@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import { GuestStorage } from "@/lib/guest-storage";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -25,12 +26,14 @@ export default function RegisterPage() {
 
     const supabase = createClient();
 
-    // 1. Sign Up
+    // 1. Sign Up — emailRedirectTo ensures the auth callback sets the session
+    //    if the Supabase project has "Confirm Email" disabled (recommended).
     const { error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { full_name: fullName },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
@@ -40,15 +43,33 @@ export default function RegisterPage() {
       return;
     }
 
-    // 2. Logic: If registering via a "Pay Now" flow
+    // 2. Force immediate session establishment — bypasses the "Check your inbox"
+    //    screen when the Supabase project has email confirmation disabled.
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError) {
+      // Auto-login failed (e.g. email confirmation is still required on this
+      // Supabase project).  Show a helpful message instead of a blank state.
+      setError(
+        "Account created! Please check your inbox to confirm your email, then log in."
+      );
+      setLoading(false);
+      return;
+    }
+
+    // 3. Clear any guest localStorage progress — DB-backed tracking takes over.
+    GuestStorage.clear();
+
+    // 4. Redirect: PRO course → payment gateway, otherwise → dashboard
     if (courseId) {
-      // Redirect to Aienter Payment Gateway with pre-filled details
       const paymentUrl = new URL("https://aienter.in/payments/iiskills");
       paymentUrl.searchParams.append("email", email);
       paymentUrl.searchParams.append("name", fullName);
       paymentUrl.searchParams.append("course", courseId);
       paymentUrl.searchParams.append("source", "iiskills.in");
-
       router.push(paymentUrl.toString());
     } else {
       router.push("/dashboard");

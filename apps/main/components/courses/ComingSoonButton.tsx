@@ -35,9 +35,14 @@ export default function ComingSoonButton({ courseId }: Props) {
   const handleVote = async () => {
     if (hasVoted) return;
 
-    // Fire-and-forget: increment counter in DB.  If the RPC doesn't exist yet
-    // (local dev / before migration runs) the error is swallowed gracefully.
-    await supabase.rpc('increment_course_interest', { row_id: courseId });
+    // Increment counter in DB. Only update UI state if the RPC succeeds.
+    const { error } = await supabase.rpc('increment_course_interest', { row_id: courseId });
+
+    if (error) {
+      // Silently ignore — the vote counter is best-effort and non-critical.
+      // The button remains in the unvoted state so the user can retry.
+      return;
+    }
 
     setHasVoted(true);
     try {

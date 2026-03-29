@@ -19,11 +19,9 @@ CREATE POLICY "public read course_interest"
   TO anon, authenticated
   USING (true);
 
--- Anon users may only increment via RPC (no direct UPDATE)
-CREATE POLICY "authenticated insert course_interest"
-  ON course_interest FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (true);
+-- No direct INSERT/UPDATE policy: all writes go through the
+-- SECURITY DEFINER RPC `increment_course_interest` which bypasses RLS.
+-- This prevents clients from manipulating vote counts directly.
 
 -- Atomic upsert + increment function callable from the client SDK
 CREATE OR REPLACE FUNCTION increment_course_interest(row_id TEXT)

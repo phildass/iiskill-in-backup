@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { LIVE_COURSES, UPCOMING_COURSES } from './courses.data';
 import CourseActionButton from '@/components/CourseActionButton';
 import ComingSoonButton from '@/components/courses/ComingSoonButton';
@@ -73,25 +74,30 @@ export default function CoursesPage() {
 
           <div className="grid sm:grid-cols-2 gap-6">
             {paidCourses.map((course) => (
-              <a
+              <div
                 key={course.id}
-                href={course.url}
                 className="group bg-white rounded-2xl shadow-md hover:shadow-xl border border-gray-100 overflow-hidden transition-all duration-200"
               >
-                <div className={`bg-gradient-to-r ${course.color} p-6 text-white`}>
-                  <div className="text-4xl mb-2">{course.emoji}</div>
-                  <h3 className="text-xl font-bold">{course.name}</h3>
-                  <p className="text-white/80 text-sm mt-1">{course.tagline}</p>
-                </div>
+                <a href={course.url} className="block">
+                  <div className={`bg-gradient-to-r ${course.color} p-6 text-white`}>
+                    <div className="text-4xl mb-2">{course.emoji}</div>
+                    <h3 className="text-xl font-bold">{course.name}</h3>
+                    <p className="text-white/80 text-sm mt-1">{course.tagline}</p>
+                  </div>
+                </a>
                 <div className="px-6 py-4 flex items-center justify-between">
                   <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
                     PAID + CERTIFICATE
                   </span>
-                  <span className="text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform">
-                    View Course →
-                  </span>
+                  <Suspense
+                    fallback={
+                      <span className="text-primary text-sm font-semibold">Loading…</span>
+                    }
+                  >
+                    <CourseActionButton courseId={course.id} />
+                  </Suspense>
                 </div>
-              </a>
+              </div>
             ))}
           </div>
         </section>
@@ -121,13 +127,7 @@ export default function CoursesPage() {
                   <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                     COMING SOON
                   </span>
-                  <Link
-                    href="/skilling"
-                    className="text-gray-500 text-sm hover:text-primary hover:underline transition-colors"
-                    title="Join the newsletter to be notified"
-                  >
-                    Get notified →
-                  </Link>
+                  <ComingSoonButton courseId={course.id} />
                 </div>
               </div>
             ))}
