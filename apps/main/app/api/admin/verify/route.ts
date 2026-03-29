@@ -19,7 +19,13 @@ export async function POST(request: Request) {
   try {
     const { password } = await request.json();
 
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    // Accept either name — ADMIN_PASSWORD is the canonical key (used by all
+    // other routes, login flow, and deploy scripts).  ADMIN_SESSION_SIGNING_KEY
+    // is the legacy name that may still be set on some servers; accepting it
+    // here prevents a 500 while the operator updates their .env / skills.env.
+    const adminPassword =
+      process.env.ADMIN_PASSWORD || process.env.ADMIN_SESSION_SIGNING_KEY;
+
     if (!adminPassword) {
       console.error(
         '[admin/verify] ADMIN_PASSWORD env var is not set. ' +
