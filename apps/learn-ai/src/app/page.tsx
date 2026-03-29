@@ -1,7 +1,12 @@
+'use client';
+
 import { getLessonsByCourse } from '@iiskills/content';
 import Link from 'next/link';
+import { AppLinksBar } from '@iiskills/ui';
+import { useUser } from '@iiskills/hooks';
 
 const COURSE_ID = 'learn-ai';
+const SAMPLE_URL = '/modules/1/lesson/1';
 
 /**
  * Artificial Intelligence home page.
@@ -10,10 +15,25 @@ const COURSE_ID = 'learn-ai';
  */
 export default function CoursePage() {
   const lessons = getLessonsByCourse(COURSE_ID);
+  const { user } = useUser();
+
+  const isAdmin = user?.role === 'ADMIN';
+  const isUserPaid =
+    isAdmin ||
+    (user?.role === 'STUDENT' &&
+      (user as { role: 'STUDENT'; entitledCourses: string[]; email: string }).entitledCourses.includes(COURSE_ID));
 
   return (
     <main className="min-h-screen bg-neutral">
-      <section className="bg-primary text-white py-12 px-8">
+      {/* ── App nav strip (badge + curriculum + sample + continue) ── */}
+      <AppLinksBar
+        courseId={COURSE_ID}
+        isPaid={true}
+        isUserPaid={!!isUserPaid}
+        sampleUrl={SAMPLE_URL}
+      />
+
+      <section id="curriculum" className="bg-primary text-white py-12 px-8">
         <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
           ← iiskills.in
         </a>

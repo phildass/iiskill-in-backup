@@ -121,21 +121,21 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* ── Brand ──────────────────────────────────────────── */}
           <a href={`${MAIN}/`} className="flex items-center gap-4 shrink-0" aria-label="iiskills home">
-            {/* iiskills logo — h-8 on mobile, h-12 on md+ for wordmark legibility */}
+            {/* iiskills logo */}
             <img
               src={`${MAIN}/images/iiskills.png`}
               alt="iiskills"
-              className="h-8 w-8 md:h-12 md:w-12 rounded-sm object-contain"
-              width={48}
-              height={48}
+              className="h-10 w-10 rounded-sm object-contain"
+              width={40}
+              height={40}
             />
-            {/* aienter logo — matches iiskills logo 1:1 */}
+            {/* aienter (AI cloud) logo */}
             <img
               src={`${MAIN}/images/aienter-favicon.png`}
               alt="aienter"
-              className="h-8 w-8 md:h-12 md:w-12 rounded-sm object-contain"
-              width={48}
-              height={48}
+              className="h-10 w-10 rounded-sm object-contain"
+              width={40}
+              height={40}
             />
           </a>
 

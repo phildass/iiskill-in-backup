@@ -5,11 +5,14 @@ import { useState, useEffect } from 'react';
 /**
  * AppLinksBar
  *
- * A compact navigation strip rendered at the top of every learning subdomain
- * (via TriLevelLandingPage). Shows:
+ * A compact navigation strip rendered at the top of every learning subdomain.
+ * Shows:
  *   - A 💎 PAID / ✨ FREE badge
- *   - "📖 Sample Lesson" link  (PAID courses only — always accessible)
- *   - "▶ Continue" button → resumes from the stored lesson, or Module 1 Lesson 1
+ *   - "📚 Curriculum" smooth-scroll link (always)
+ *   - "📖 Sample Lesson" link (PAID courses only — always accessible)
+ *   - "▶ Continue with my lesson" if localStorage progress exists
+ *   - "▶ Start Learning" if no prior progress
+ *   - "💳 Get Access" for unpaid users on paid courses
  */
 
 export interface AppLinksBarProps {
@@ -42,13 +45,20 @@ export default function AppLinksBar({
   lastLesson: lastLessonProp,
 }: AppLinksBarProps) {
   const [continueUrl, setContinueUrl] = useState<string>(lastLessonProp ?? DEFAULT_LESSON);
+  const [hasProgress, setHasProgress] = useState(false);
 
-  // Hydrate continue URL from localStorage after mount (avoids SSR mismatch)
+  // Hydrate continue URL and progress flag from localStorage after mount
   useEffect(() => {
-    if (lastLessonProp) return; // prop takes priority
+    if (lastLessonProp) {
+      setHasProgress(true);
+      return;
+    }
     try {
       const stored = window.localStorage.getItem(`${courseId}_lastLesson`);
-      if (stored) setContinueUrl(stored);
+      if (stored) {
+        setContinueUrl(stored);
+        setHasProgress(true);
+      }
     } catch {
       // localStorage unavailable — keep default
     }
@@ -70,6 +80,14 @@ export default function AppLinksBar({
         {/* Badge */}
         {badge}
 
+        {/* Curriculum — smooth-scroll to the #curriculum anchor on this page */}
+        <a
+          href="#curriculum"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-indigo-700 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition"
+        >
+          📚 Curriculum
+        </a>
+
         {/* Spacer */}
         <span className="flex-1" />
 
@@ -83,13 +101,13 @@ export default function AppLinksBar({
           </a>
         )}
 
-        {/* Continue — shown when course is free OR user already has paid access */}
+        {/* Action button */}
         {(!isPaid || isUserPaid) ? (
           <a
             href={continueUrl}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg shadow transition"
           >
-            ▶ Continue
+            {hasProgress ? '▶ Continue with my lesson' : '▶ Start Learning'}
           </a>
         ) : (
           <a
