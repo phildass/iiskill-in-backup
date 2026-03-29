@@ -9,6 +9,37 @@ This file tracks operational and product changes made on the server/repo so futu
 
 ---
 
+## 2026-03-29 (UTC)
+
+### learn-ai.iiskills.in — 502 + wrong port + hero image investigation
+- Symptom: `https://learn-ai.iiskills.in/` returned **502 Bad Gateway** (nginx error page).
+- Found in nginx error log: `connect() failed (111: Connection refused)` while connecting to upstream `http://127.0.0.1:3002/...`.
+- Confirmed via `sudo nginx -T`:
+  - `server_name learn-ai.iiskills.in;` was proxying to `proxy_pass http://127.0.0.1:3002;`.
+- Fix (server): updated `/etc/nginx/sites-enabled/iiskills.in.conf` to proxy `learn-ai.iiskills.in` → `127.0.0.1:3003` (align with repo + PM2 port map).
+  - Reloaded nginx: `sudo nginx -t && sudo nginx -s reload`.
+- Validation:
+  - `curl -I http://127.0.0.1:3003/api/health` → **200 OK**.
+  - Verified vhost routing:
+    - `learn-ai.iiskills.in` → `127.0.0.1:3003`
+    - `learn-pr.iiskills.in` → `127.0.0.1:3011`
+- Static assets check:
+  - Verified static symlink: `/var/www/html/_next/static/learn-ai` → `/root/iiskills-in/apps/learn-ai/.next/static`.
+- Observed issue: learn-ai homepage *appeared* to show learn-pr hero/assets at one point (likely caching / runtime content mismatch during investigation).
+  - Later server response showed learn-ai metadata and props in HTML stream (`appId: learn-ai`, AI title/description).
+- PM2 / Next.js notes:
+  - `pm2 describe learn-ai` showed Next start mode: `next start -p 3003`.
+  - Attempted standalone start for learn-ai (`node .next/standalone/server.js`) caused PM2 `errored` because the file did not exist:
+    - Error: `Cannot find module '/root/iiskills-in/apps/learn-ai/.next/standalone/server.js'`.
+  - Action: revert learn-ai to ecosystem-managed start method (next start) rather than standalone until build output is confirmed.
+
+### Next steps (planned for next session)
+- Identify exact hero background asset URL used by learn-ai and confirm whether it is shared, cached, or incorrectly mapped.
+- If content/hero mismatch persists, locate code path that selects hero image / courseId mapping for learn-ai vs learn-pr.
+- Consider hardening deploy scripts so nginx config in `/etc/nginx/sites-available/` matches repo templates (prevents port drift like 3002 vs 3003).
+
+---
+
 ## 2026-03-28 (UTC)
 
 ### Deployment / Infra
