@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { GuestStorage } from "@/lib/guest-storage";
+import PaymentAssuranceBox from "@/components/PaymentAssuranceBox";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,9 @@ function RegisterForm() {
         <p className="text-center text-sm text-gray-600">
           Already have an account? <Link href="/login" className="text-blue-600 hover:underline">Login</Link>
         </p>
+
+        {/* Payment Assurance box — only shown when registering for a paid course */}
+        {courseId && <PaymentAssuranceBox />}
       </div>
     </div>
   );

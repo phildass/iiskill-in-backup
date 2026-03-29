@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { TESTS } from '@/lib/tests';
 import { loadGuestResult } from '@/lib/guest';
 import type { GuestResult } from '@/lib/guest';
+import { AppLinksBar } from '@iiskills/ui';
 
 export default function Home() {
   // Hydrate completion state from GuestStorage after mount (avoids SSR mismatch)
@@ -22,6 +23,13 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gray-50">
+      {/* ── App nav strip (FREE badge + Curriculum + Start Learning) ── */}
+      <AppLinksBar
+        courseId="learn-apt"
+        isPaid={false}
+        isUserPaid={true}
+      />
+
       {/* ── Hero ──────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-indigo-600 to-purple-700 text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -44,7 +52,7 @@ export default function Home() {
       </div>
 
       {/* ── Test grid ─────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div id="curriculum" className="max-w-6xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">
           Choose Your Test
         </h2>

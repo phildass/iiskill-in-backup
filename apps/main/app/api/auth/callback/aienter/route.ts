@@ -53,11 +53,13 @@ export async function GET(request: Request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Sync the PAID status to the database
+  // Sync the PAID status to the database and clear any grace access flags
   const { error } = await supabase.from('purchases').upsert({
     user_id: user.id,
     course_id: courseId,
     status: 'paid',
+    is_grace_access: false,
+    grace_period_expiry: null,
     updated_at: new Date().toISOString(),
   });
 
