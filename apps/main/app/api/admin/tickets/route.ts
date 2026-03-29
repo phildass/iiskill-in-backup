@@ -57,7 +57,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   let query = supabaseAdmin
     .from('tickets')
-    .select('*, ticket_replies(id, sender_role, body, created_at)')
+    .select('*, ticket_replies(id, sender_role, body, reply_en, reply_translated, original_content, translated_content_en, created_at)')
     .order('created_at', { ascending: true });
 
   if (statusFilter === 'open') {

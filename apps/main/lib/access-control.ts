@@ -39,13 +39,13 @@ export async function getCourseAccess(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { isPaid: false, isAdmin: false, graceExpiry: null };
+  if (!user) return { isPaid: false, isAdmin: false, graceExpiry: null, graceSource: null };
 
   // Admin check — stored in Supabase Auth metadata by the admin provisioning flow
   const isAdmin =
     user.app_metadata?.role === 'admin' || user.user_metadata?.is_admin === true;
 
-  if (isAdmin) return { isPaid: true, isAdmin: true, graceExpiry: null };
+  if (isAdmin) return { isPaid: true, isAdmin: true, graceExpiry: null, graceSource: null };
 
   // Fetch the most recent purchase row for this user+course
   const { data: purchase } = await supabase
@@ -66,14 +66,14 @@ export async function getCourseAccess(
         .eq('user_id', user.id)
         .eq('course_id', courseId);
     }
-    return { isPaid: true, isAdmin: false, graceExpiry: null };
+    return { isPaid: true, isAdmin: false, graceExpiry: null, graceSource: null };
   }
 
   // Active grace pass — check it hasn't expired
   if (purchase?.is_grace_access && purchase.grace_period_expiry) {
     const expiry = new Date(purchase.grace_period_expiry);
     if (expiry > new Date()) {
-      return { isPaid: true, isAdmin: false, graceExpiry: expiry };
+      return { isPaid: true, isAdmin: false, graceExpiry: expiry, graceSource: 'payment' };
     }
     // Grace expired — revoke (best-effort)
     void supabase
@@ -83,7 +83,7 @@ export async function getCourseAccess(
       .eq('course_id', courseId);
   }
 
-  return { isPaid: false, isAdmin: false, graceExpiry: null };
+  return { isPaid: false, isAdmin: false, graceExpiry: null, graceSource: null };
 }
 
 /**

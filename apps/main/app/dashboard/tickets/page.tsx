@@ -22,7 +22,14 @@ interface Ticket {
   other_text: string | null;
   status: 'NOT_SEEN_YET' | 'UNDER_REVIEW' | 'RESOLVED';
   created_at: string;
-  ticket_replies: Array<{ id: string; sender_role: string; body: string; created_at: string }>;
+  ticket_replies: Array<{
+    id: string;
+    sender_role: string;
+    body: string;
+    /** For admin replies: translated text in the user's language */
+    reply_translated: string | null;
+    created_at: string;
+  }>;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -220,12 +227,20 @@ export default function TicketsPage() {
               {/* Replies */}
               {t.ticket_replies && t.ticket_replies.length > 0 && (
                 <div className="border-t border-gray-100 pt-3 mb-3 space-y-2">
-                  {t.ticket_replies.map((r) => (
-                    <div key={r.id} className={`text-sm rounded-lg px-3 py-2 ${r.sender_role === 'admin' ? 'bg-blue-50 text-blue-800' : 'bg-gray-50 text-gray-700'}`}>
-                      <p className="text-xs font-semibold mb-0.5">{r.sender_role === 'admin' ? 'Support Team' : 'You'}</p>
-                      <p>{r.body}</p>
-                    </div>
-                  ))}
+                  {t.ticket_replies.map((r) => {
+                    // For admin replies, show translated version (user's language) if available;
+                    // fall back to the English original so the user always sees something.
+                    const displayText =
+                      r.sender_role === 'admin' && r.reply_translated
+                        ? r.reply_translated
+                        : r.body;
+                    return (
+                      <div key={r.id} className={`text-sm rounded-lg px-3 py-2 ${r.sender_role === 'admin' ? 'bg-blue-50 text-blue-800' : 'bg-gray-50 text-gray-700'}`}>
+                        <p className="text-xs font-semibold mb-0.5">{r.sender_role === 'admin' ? 'Support Team' : 'You'}</p>
+                        <p>{displayText}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
