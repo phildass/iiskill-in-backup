@@ -35,6 +35,12 @@ export function CertificateDocument({
 
       {/* Header */}
       <div className="text-center mb-8">
+        {/* iiskills logo */}
+        <img
+          src="/images/iiskills-logo.png"
+          alt="iiskills"
+          className="h-16 mx-auto mb-4"
+        />
         <h2 className="text-3xl md:text-4xl font-bold text-primary mb-2">
           Certificate of Completion
         </h2>

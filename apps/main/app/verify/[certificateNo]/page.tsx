@@ -164,6 +164,11 @@ export default function VerifyPage({
               boxShadow: '0 4px 32px rgba(0,0,0,0.2)',
             }}
           >
+            <img
+              src="/images/iiskills-logo.png"
+              alt="iiskills"
+              style={{ height: '64px', margin: '0 auto 16px', display: 'block' }}
+            />
             <p style={{ fontSize: '14px', color: '#6b7280', letterSpacing: '4px', textTransform: 'uppercase', marginBottom: '8px' }}>
               iiskills
             </p>
