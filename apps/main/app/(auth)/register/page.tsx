@@ -33,7 +33,10 @@ export default function RegisterPage() {
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${(
+          process.env.NEXT_PUBLIC_SITE_URL ??
+          (typeof window !== "undefined" ? window.location.origin : "")
+        )}/auth/callback`,
       },
     });
 
