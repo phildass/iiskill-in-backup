@@ -5,6 +5,9 @@ import { useUser } from '@iiskills/hooks';
 
 const MAIN = 'https://iiskills.in';
 
+export const MARQUEE_TEXT =
+  '🚧 TEST SITE — FOR DEVELOPMENT AND TESTING ONLY. DO NOT MAKE ANY PAYMENTS. DATA IS RAW AND NOT GUARANTEED TO BE VERIFIED. 🚧';
+
 interface NavLink {
   label: string;
   href: string;
@@ -82,6 +85,26 @@ export default function Navbar() {
   };
 
   return (
+    <>
+      {/* ── Global TEST SITE warning banner ──────────────────── */}
+      <div
+        className="w-full bg-red-700 text-white sticky top-0 z-[60] overflow-hidden py-1.5"
+        role="banner"
+        aria-label="Test site warning"
+      >
+        <style>{`@keyframes iiskills-marquee{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}`}</style>
+        <p
+          style={{
+            display: 'inline-block',
+            whiteSpace: 'nowrap',
+            fontWeight: 'bold',
+            fontSize: '0.78rem',
+            animation: 'iiskills-marquee 35s linear infinite',
+          }}
+        >
+          {MARQUEE_TEXT}
+        </p>
+      </div>
     <nav
       className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm"
       aria-label="Main navigation"
@@ -249,6 +272,7 @@ export default function Navbar() {
         </div>
       )}
     </nav>
+    </>
   );
 }
 
