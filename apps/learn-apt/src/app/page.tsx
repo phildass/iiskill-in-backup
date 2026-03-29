@@ -34,7 +34,7 @@ export default function Home() {
       <div className="bg-gradient-to-r from-indigo-600 to-purple-700 text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-base mb-6">
-            🆓 Free Course · No Login Required
+            ✨ FREE Course
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-4">
             Aptitude Test Battery 🧠
