@@ -10,14 +10,16 @@ function getAdminClient() {
 
 /**
  * POST /api/admin/grace
- * Admin-only: manually grant a 24-hour grace pass to a user for a specific course.
+ * Admin-only: manually grant a temporary grace pass to a user for a specific course.
  *
- * Body: { userId: string; courseId: string; durationHours?: number }
+ * Creates a time-limited entitlement (source = 'admin_grant', ends_at = expiry).
+ * If the user already has a permanent entitlement (ends_at IS NULL) it is left
+ * untouched and the caller is informed.
  *
- * The endpoint upserts a row in the `entitlements` table with a
- * grace_expires_at timestamp.  If a permanent entitlement already exists it
- * is left untouched.  The grace row is flagged with source = 'support' so
- * the UI can distinguish it from auto-granted payment-delay grace passes.
+ * Body: { userId: string; appId: string; durationHours?: number }
+ *
+ * Uses the `entitlements` table — the canonical source of truth for access.
+ * The `ends_at` field is what distinguishes a grace pass from a permanent grant.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const caller = await getRequestUser();
@@ -25,50 +27,59 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
   }
 
-  let body: { userId?: string; courseId?: string; durationHours?: number };
+  let body: { userId?: string; appId?: string; durationHours?: number };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  const { userId, courseId, durationHours = 24 } = body;
+  const { userId, appId, durationHours = 24 } = body;
 
-  if (!userId || !courseId) {
-    return NextResponse.json({ error: 'userId and courseId are required' }, { status: 400 });
+  if (!userId || !appId) {
+    return NextResponse.json({ error: 'userId and appId are required' }, { status: 400 });
   }
 
   const clampedHours = Math.min(Math.max(Number(durationHours) || 24, 1), 168); // 1h – 7d
-  const graceExpiresAt = new Date(Date.now() + clampedHours * 60 * 60 * 1000).toISOString();
+  const endsAt = new Date(Date.now() + clampedHours * 60 * 60 * 1000).toISOString();
 
   const supabase = getAdminClient();
 
-  // Check whether the user already has a permanent entitlement — if so skip
+  // Check whether the user already has a permanent entitlement (ends_at IS NULL)
   const { data: existing } = await supabase
     .from('entitlements')
-    .select('id, is_grace')
+    .select('id, ends_at')
     .eq('user_id', userId)
-    .eq('course_id', courseId)
+    .eq('app_id', appId)
+    .is('ends_at', null)
     .maybeSingle();
 
-  if (existing && !existing.is_grace) {
-    return NextResponse.json({ message: 'User already has permanent access — no grace pass needed.' });
+  if (existing) {
+    return NextResponse.json({
+      message: 'User already has permanent access — no grace pass needed.',
+      entitlement: existing,
+    });
   }
 
-  // Upsert the grace entitlement row
+  // Upsert a time-limited grace entitlement. Because the unique index on
+  // (user_id, app_id) only covers rows WHERE ends_at IS NULL, a grace row
+  // (ends_at IS NOT NULL) can coexist but we do a delete-then-insert to
+  // avoid multiple stale grace rows for the same user+app.
+  await supabase
+    .from('entitlements')
+    .delete()
+    .eq('user_id', userId)
+    .eq('app_id', appId)
+    .not('ends_at', 'is', null);
+
   const { data, error } = await supabase
     .from('entitlements')
-    .upsert(
-      {
-        user_id: userId,
-        course_id: courseId,
-        is_grace: true,
-        grace_source: 'support',
-        grace_expires_at: graceExpiresAt,
-        granted_by_admin: caller.userId,
-      },
-      { onConflict: 'user_id,course_id' },
-    )
+    .insert({
+      user_id: userId,
+      app_id: appId,
+      source: 'admin_grant',
+      ends_at: endsAt,
+    })
     .select()
     .single();
 
@@ -76,5 +87,5 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: `DB error: ${error.message}` }, { status: 500 });
   }
 
-  return NextResponse.json({ entitlement: data, graceExpiresAt }, { status: 201 });
+  return NextResponse.json({ entitlement: data, endsAt }, { status: 201 });
 }

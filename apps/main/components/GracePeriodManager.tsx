@@ -16,11 +16,11 @@ const PAID_COURSES = [
  * grace pass to a user who made a payment but hasn't received access yet.
  *
  * Calls POST /api/admin/grace
- * Body: { userId, courseId, durationHours }
+ * Body: { userId, appId, durationHours }
  */
 export default function GracePeriodManager() {
   const [userId, setUserId] = useState('');
-  const [courseId, setCourseId] = useState(PAID_COURSES[0].id);
+  const [appId, setAppId] = useState(PAID_COURSES[0].id);
   const [hours, setHours] = useState(24);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -36,13 +36,13 @@ export default function GracePeriodManager() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: userId.trim(), courseId, durationHours: hours }),
+        body: JSON.stringify({ userId: userId.trim(), appId, durationHours: hours }),
       });
       const data = await res.json();
 
       if (res.ok) {
-        const expiry = data.graceExpiresAt
-          ? new Date(data.graceExpiresAt).toLocaleString('en-IN')
+        const expiry = data.endsAt
+          ? new Date(data.endsAt).toLocaleString('en-IN')
           : '';
         setResult({
           ok: true,
@@ -93,8 +93,8 @@ export default function GracePeriodManager() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">Course</label>
             <select
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
+              value={appId}
+              onChange={(e) => setAppId(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400"
             >
               {PAID_COURSES.map((c) => (

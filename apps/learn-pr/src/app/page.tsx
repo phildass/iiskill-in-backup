@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Hero, AppLinksBar, Footer } from '@iiskills/ui';
-import { useUser } from '@iiskills/hooks';
 
 const APP_ID = 'learn-pr' as const;
 
@@ -16,19 +15,12 @@ const FEATURES = [
 ];
 
 export default function Home() {
-  const { user } = useUser();
-  const isAdmin = user?.role === 'ADMIN';
-  const hasAccess =
-    isAdmin ||
-    (user?.role === 'STUDENT' &&
-      (user as { role: 'STUDENT'; entitledCourses: string[] }).entitledCourses.includes(APP_ID));
-
   return (
     <>
       <AppLinksBar
         courseId={APP_ID}
         isPaid={true}
-        isUserPaid={isAdmin || hasAccess}
+        isUserPaid={false}
         sampleUrl="/sample"
       />
 
@@ -69,21 +61,12 @@ export default function Home() {
               >
                 📖 Sample Lesson
               </Link>
-              {isAdmin || hasAccess ? (
-                <Link
-                  href="/curriculum"
-                  className="inline-block bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-indigo-600 transition text-base sm:text-lg"
-                >
-                  ▶ Enter Course
-                </Link>
-              ) : (
-                <Link
-                  href={`https://iiskills.in/register?courseId=${APP_ID}`}
-                  className="inline-block bg-yellow-400 text-yellow-900 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-yellow-300 transition text-base sm:text-lg"
-                >
-                  💳 Pay Now &amp; Start
-                </Link>
-              )}
+              <Link
+                href={`https://iiskills.in/register?courseId=${APP_ID}`}
+                className="inline-block bg-yellow-400 text-yellow-900 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-yellow-300 transition text-base sm:text-lg"
+              >
+                💳 Pay Now &amp; Start
+              </Link>
             </div>
           </div>
         </section>
@@ -100,21 +83,12 @@ export default function Home() {
                 One payment unlocks <strong>all modules</strong> from beginner to advanced,
                 plus your certificate of completion.
               </p>
-              {isAdmin || hasAccess ? (
-                <Link
-                  href="/curriculum"
-                  className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition"
-                >
-                  ▶ Enter Course
-                </Link>
-              ) : (
-                <Link
-                  href={`https://iiskills.in/register?courseId=${APP_ID}`}
-                  className="inline-block bg-yellow-400 hover:bg-yellow-300 text-yellow-900 px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition"
-                >
-                  💳 Pay Now &amp; Get Full Access
-                </Link>
-              )}
+              <Link
+                href={`https://iiskills.in/register?courseId=${APP_ID}`}
+                className="inline-block bg-yellow-400 hover:bg-yellow-300 text-yellow-900 px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition"
+              >
+                💳 Pay Now &amp; Get Full Access
+              </Link>
             </div>
           </div>
         </section>
