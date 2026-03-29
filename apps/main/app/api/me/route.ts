@@ -62,6 +62,7 @@ export async function GET(): Promise<NextResponse> {
         // Check if the user has an ADMIN role in the profiles table
         let role: 'STUDENT' | 'ADMIN' = 'STUDENT';
         let entitledCourses: string[] = [];
+        let profileName: string | undefined;
 
         if (serviceRoleKey) {
           try {
@@ -70,13 +71,15 @@ export async function GET(): Promise<NextResponse> {
             // Fetch role from profiles table
             const { data: profile } = await adminClient
               .from('profiles')
-              .select('role')
+              .select('role, full_name')
               .eq('id', sbUser.id)
               .single();
 
             if (profile?.role === 'ADMIN') {
               role = 'ADMIN';
             }
+
+            profileName = (profile as { full_name?: string } | null)?.full_name ?? undefined;
 
             // Fetch active entitlements (only for STUDENT)
             if (role === 'STUDENT') {
@@ -100,6 +103,7 @@ export async function GET(): Promise<NextResponse> {
             unrestricted: true,
             bypassPaywall: true,
             email: sbUser.email ?? '',
+            name: profileName,
           };
           return NextResponse.json({ user });
         }
@@ -108,6 +112,7 @@ export async function GET(): Promise<NextResponse> {
           role: 'STUDENT',
           entitledCourses,
           email: sbUser.email ?? '',
+          name: profileName,
         };
         return NextResponse.json({ user });
       }

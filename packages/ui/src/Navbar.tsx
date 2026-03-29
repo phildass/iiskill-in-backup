@@ -159,13 +159,13 @@ export default function Navbar() {
                   </span>
                 )}
 
-                {/* User email */}
+                {/* User name/email — shown when logged in */}
                 <span
-                  className="text-xs text-gray-500 border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
-                  title={user.email}
-                  aria-label={`Signed in as ${user.email}`}
+                  className="text-xs text-gray-700 font-semibold border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
+                  title={user.name ? `${user.name} (${user.email})` : user.email}
+                  aria-label={`Signed in as ${user.name ?? user.email}`}
                 >
-                  {user.email}
+                  👤 {user.name ?? user.email}
                 </span>
 
                 {/* Sign out */}
@@ -255,8 +255,8 @@ export default function Navbar() {
                       </span>
                     )}
                   </div>
-                  <div className="px-4 py-1 text-xs text-gray-400 truncate" aria-label={`Signed in as ${user.email}`}>
-                    Signed in as {user.email}
+                  <div className="px-4 py-1 text-xs text-gray-600 font-semibold truncate" aria-label={`Signed in as ${user.name ?? user.email}`}>
+                    👤 {user.name ?? user.email}
                   </div>
                   <a
                     href={`${MAIN}/api/auth/logout`}
