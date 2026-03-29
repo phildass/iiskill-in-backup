@@ -1,67 +1,119 @@
 'use client';
 
-import { getLessonsByCourse } from '@iiskills/content';
 import Link from 'next/link';
-import { AppLinksBar } from '@iiskills/ui';
-import { useUser } from '@iiskills/hooks';
+import { Hero, AppLinksBar, Footer } from '@iiskills/ui';
 
-const COURSE_ID = 'learn-ai';
-const SAMPLE_URL = '/modules/1/lesson/1';
+const APP_ID = 'learn-ai' as const;
 
-/**
- * Artificial Intelligence home page.
- * Lists every lesson for this course, ordered by module then lesson number.
- * Access to individual lessons is gated by AccessGuard on the lesson page.
- */
-export default function CoursePage() {
-  const lessons = getLessonsByCourse(COURSE_ID);
-  const { user } = useUser();
+const FEATURES = [
+  { emoji: '🤖', title: 'AI Foundations',        description: 'Understand how AI works — from machine learning basics to neural networks and deep learning concepts' },
+  { emoji: '📊', title: 'Data & Analytics',       description: 'Master data preprocessing, feature engineering, and statistical analysis for real-world AI projects' },
+  { emoji: '🧠', title: 'Machine Learning',       description: 'Build supervised and unsupervised models, tune hyperparameters, and evaluate performance rigorously' },
+  { emoji: '🗣️', title: 'Natural Language Processing', description: 'Work with text data, build chatbots, and apply transformer-based models like GPT and BERT' },
+  { emoji: '👁️', title: 'Computer Vision',        description: 'Process images and video — object detection, segmentation, and real-time visual AI pipelines' },
+  { emoji: '🚀', title: 'AI in Production',       description: 'Deploy models to the cloud, monitor drift, and maintain reliable AI systems at scale' },
+];
 
-  const isAdmin = user?.role === 'ADMIN';
-  const isUserPaid =
-    isAdmin ||
-    (user?.role === 'STUDENT' &&
-      (user as { role: 'STUDENT'; entitledCourses: string[]; email: string }).entitledCourses.includes(COURSE_ID));
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-neutral">
-      {/* ── App nav strip (badge + curriculum + sample + continue) ── */}
+    <>
       <AppLinksBar
-        courseId={COURSE_ID}
+        courseId={APP_ID}
         isPaid={true}
-        isUserPaid={!!isUserPaid}
-        sampleUrl={SAMPLE_URL}
+        isUserPaid={false}
+        sampleUrl="/sample"
       />
 
-      <section id="curriculum" className="bg-primary text-white py-12 px-8">
-        <a href="https://iiskills.in" className="text-white/70 text-sm hover:text-white mb-4 inline-block">
-          ← iiskills.in
-        </a>
-        <h1 className="text-4xl font-bold">Artificial Intelligence</h1>
-        <p className="mt-2 text-white/80">{lessons.length} lessons</p>
-      </section>
+      <main className="min-h-screen">
+        {/* ── Hero ───────────────────────────────────────────── */}
+        <Hero appId={APP_ID} noOverlay className="h-[70vh] md:h-[80vh] lg:h-[90vh]">
+          <div className="text-white">
+            {/* 💎 PAID badge — always shown, never conditional */}
+            <div className="mb-4">
+              <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-5 py-2 rounded-full text-base shadow-lg">
+                💎 PAID App
+              </span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">
+              Master Artificial Intelligence. Build the Future.
+            </h1>
+            <p className="text-lg sm:text-xl leading-relaxed font-normal mb-4">
+              From foundational concepts to production-ready systems — become the AI professional every organisation is hiring for.
+            </p>
+          </div>
+        </Hero>
 
-      <section className="max-w-4xl mx-auto py-10 px-8">
-        <ul className="space-y-3">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
+        {/* ── Gradient CTA strip ──────────────────────────────── */}
+        <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="flex justify-center mb-4">
+              <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
+                💎 PAID App
+              </span>
+            </div>
+            <p className="text-lg mb-6 opacity-90">
+              Premium course — register and pay once for lifetime access.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href={`/lesson/${lesson.slug}`}
-                className="flex items-center justify-between p-4 rounded-xl border
-                           border-slate-200 bg-white hover:shadow-md hover:border-primary
-                           transition-all duration-150 group"
+                href="/sample"
+                className="inline-block bg-white text-indigo-600 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-gray-100 transition text-base sm:text-lg"
               >
-                <span className="text-charcoal font-medium group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </span>
-                <span className="text-slate-400 text-sm ml-4 shrink-0">
-                  Lesson {lesson.order}
-                </span>
+                📖 Sample Lesson
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+              <Link
+                href={`https://iiskills.in/register?courseId=${APP_ID}`}
+                className="inline-block bg-yellow-400 text-yellow-900 px-8 py-4 rounded-lg font-bold shadow-lg hover:bg-yellow-300 transition text-base sm:text-lg"
+              >
+                💳 Pay Now &amp; Start
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ── PAID access card — NO level picker ──────────────── */}
+        <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
+          <div className="max-w-2xl mx-auto text-center">
+            <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-8 shadow-md">
+              <div className="text-5xl mb-4">💎</div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                Full Access — All Modules Included
+              </h2>
+              <p className="text-gray-600 mb-6 leading-relaxed">
+                One payment unlocks <strong>all modules</strong> from beginner to advanced,
+                plus your certificate of completion.
+              </p>
+              <Link
+                href={`https://iiskills.in/register?courseId=${APP_ID}`}
+                className="inline-block bg-yellow-400 hover:bg-yellow-300 text-yellow-900 px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition"
+              >
+                💳 Pay Now &amp; Get Full Access
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Features ────────────────────────────────────────── */}
+        <section id="curriculum" className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
+              What You&apos;ll Master
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow border border-gray-100">
+                  <div className="text-4xl mb-4">{f.emoji}</div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{f.title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{f.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer appId={APP_ID} />
+    </>
   );
 }
+
