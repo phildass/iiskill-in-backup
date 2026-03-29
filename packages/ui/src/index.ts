@@ -33,3 +33,5 @@ export type { FooterProps } from './Footer';
 
 export { default as AppLinksBar } from './AppLinksBar';
 export type { AppLinksBarProps } from './AppLinksBar';
+
+export { GuestBanner } from './GuestBanner';

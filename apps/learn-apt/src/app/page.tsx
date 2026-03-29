@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { TESTS } from '@/lib/tests';
 import { loadGuestResult } from '@/lib/guest';
 import type { GuestResult } from '@/lib/guest';
-import { AppLinksBar, Hero, Footer } from '@iiskills/ui';
+import { AppLinksBar, Hero, Footer, GuestBanner } from '@iiskills/ui';
 import { useUser } from '@iiskills/hooks';
 
 const MAIN_TICKETS_URL = 'https://iiskills.in/dashboard/tickets';
@@ -78,7 +78,9 @@ export default function Home() {
 
       {/* ── Test grid ─────────────────────────────────────────────── */}
       <div id="curriculum" className="max-w-6xl mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">
+        <GuestBanner />
+
+        <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center mt-6">
           Your 8-Test Battery
         </h2>
         <p className="text-center text-gray-500 text-sm mb-10">
