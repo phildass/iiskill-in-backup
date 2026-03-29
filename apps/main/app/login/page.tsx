@@ -14,6 +14,19 @@ const GOOGLE_ICON = (
   </svg>
 );
 
+const ADVISORY_TEXT = (
+  <p>
+    We request you to use your <strong>real name</strong> if you wish to take certification
+    courses. Though we have Google sign-in, we suggest you{' '}
+    <Link href="/register" className="font-bold underline">
+      register here
+    </Link>{' '}
+    for a more streamlined experience.
+  </p>
+);
+
+type LoginMode = 'password' | 'pin' | 'google';
+
 /** Only allow same-origin relative paths to prevent open-redirect */
 function safeNext(raw: string | null): string {
   if (
@@ -34,13 +47,21 @@ function LoginForm() {
   const nextPath = safeNext(searchParams.get('next'));
 
   const [checking, setChecking] = useState(true);
+  const [mode, setMode] = useState<LoginMode>('password');
+
+  // Password mode
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  // Magic PIN mode
+  const [pinEmail, setPinEmail] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinSent, setPinSent] = useState(false);
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [useMagicLink, setUseMagicLink] = useState(true);
 
   // Auth guard: redirect if already signed in
   useEffect(() => {
@@ -63,36 +84,20 @@ function LoginForm() {
     }
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function switchMode(m: LoginMode) {
+    setMode(m);
+    setError('');
+    setSuccess('');
+    setPinSent(false);
+  }
+
+  // ── Password login ────────────────────────────────────────────────────────
+  async function handlePasswordSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     setSuccess('');
     setLoading(true);
-
     const supabase = createClient();
-
-    if (useMagicLink) {
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://iiskills.in';
-      const { error: err } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-        },
-      });
-      setLoading(false);
-      if (err) {
-        if (/rate.?limit/i.test(err.message)) {
-          setError('Too many requests. Please wait a few minutes and try again.');
-        } else {
-          setError(err.message);
-        }
-        return;
-      }
-      setSuccess('Check your email for a secure login link! It will sign you in automatically.');
-      return;
-    }
-
-    // Email + password
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (err) {
@@ -109,6 +114,54 @@ function LoginForm() {
     setTimeout(() => router.push(nextPath), 800);
   }
 
+  // ── Magic PIN — step 1: send OTP ─────────────────────────────────────────
+  async function handleSendPin(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    const supabase = createClient();
+    const { error: err } = await supabase.auth.signInWithOtp({
+      email: pinEmail,
+      options: { shouldCreateUser: false },
+    });
+    setLoading(false);
+    if (err) {
+      if (/rate.?limit/i.test(err.message)) {
+        setError('Too many requests. Please wait a few minutes and try again.');
+      } else if (err.message.toLowerCase().includes('user not found') || err.message.includes('no user found')) {
+        setError('No account found with this email. Please register first.');
+      } else {
+        setError(err.message);
+      }
+      return;
+    }
+    setPinSent(true);
+    setSuccess('A 6-digit PIN has been sent to your email. Enter it below.');
+  }
+
+  // ── Magic PIN — step 2: verify OTP ──────────────────────────────────────
+  async function handleVerifyPin(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    const supabase = createClient();
+    const { error: err } = await supabase.auth.verifyOtp({
+      email: pinEmail,
+      token: pin.trim(),
+      type: 'email',
+    });
+    setLoading(false);
+    if (err) {
+      setError('Invalid or expired PIN. Please try again.');
+      return;
+    }
+    setSuccess('PIN verified! Redirecting…');
+    setTimeout(() => router.push(nextPath), 800);
+  }
+
+  // ── Google OAuth ─────────────────────────────────────────────────────────
   async function handleGoogle() {
     setGoogleLoading(true);
     setError('');
@@ -129,26 +182,35 @@ function LoginForm() {
 
   if (checking) return null;
 
+  const inputClass =
+    'w-full px-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm';
+
+  const tabBase =
+    'flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all duration-150 focus:outline-none';
+  const tabActive = 'bg-primary text-white shadow';
+  const tabInactive = 'text-gray-600 hover:text-gray-900 hover:bg-gray-100';
+
   return (
     <div className="min-h-screen bg-neutral py-12 px-4 flex items-center justify-center">
       <div className="w-full max-w-md">
-        {/* Recommendation banner */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-6 text-sm text-blue-800">
-          Though we have Google login, we suggest you{' '}
-          <Link href="/register" className="font-semibold underline">
-            register here
-          </Link>{' '}
-          for a more streamlined experience.
+
+        {/* ── Advisory banner ───────────────────────────────────── */}
+        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-6 text-sm text-blue-800">
+          <p className="font-semibold mb-1">📝 A note from iiskills</p>
+          {ADVISORY_TEXT}
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
           {/* Header */}
           <div className="bg-primary px-8 py-6">
             <h1 className="text-2xl font-bold text-white text-center">Sign In to iiskills</h1>
-            <p className="text-blue-100 text-sm text-center mt-1">Access all iiskills courses with one account</p>
+            <p className="text-blue-100 text-sm text-center mt-1">
+              Access all iiskills courses with one account
+            </p>
           </div>
 
           <div className="px-8 py-8 space-y-5">
+            {/* Alerts */}
             {success && (
               <div className="flex gap-2 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
                 <span className="text-green-600 mt-0.5">✓</span>
@@ -162,83 +224,176 @@ function LoginForm() {
               </div>
             )}
 
-            {/* Google */}
-            <button
-              type="button"
-              onClick={handleGoogle}
-              disabled={loading || googleLoading}
-              className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {GOOGLE_ICON}
-              {googleLoading ? 'Redirecting to Google…' : 'Continue with Google'}
-            </button>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300" /></div>
-              <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">Or sign in with email</span></div>
+            {/* ── Mode tabs ──────────────────────────────────────── */}
+            <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => switchMode('password')}
+                className={`${tabBase} ${mode === 'password' ? tabActive : tabInactive}`}
+              >
+                🔑 Password
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('pin')}
+                className={`${tabBase} ${mode === 'pin' ? tabActive : tabInactive}`}
+              >
+                📧 Magic PIN
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('google')}
+                className={`${tabBase} ${mode === 'google' ? tabActive : tabInactive}`}
+              >
+                Google
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div>
-                <label htmlFor="login-email" className="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
-                <input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm"
-                />
-              </div>
-
-              {!useMagicLink && (
+            {/* ── Password mode ─────────────────────────────────── */}
+            {mode === 'password' && (
+              <form onSubmit={handlePasswordSubmit} className="space-y-4" noValidate>
                 <div>
-                  <label htmlFor="login-password" className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                  <label htmlFor="login-email" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="login-password" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Password
+                  </label>
                   <input
                     id="login-password"
                     type="password"
                     autoComplete="current-password"
-                    required={!useMagicLink}
+                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm"
+                    className={inputClass}
                   />
                 </div>
-              )}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Signing In…' : 'Sign In with Password'}
+                </button>
+              </form>
+            )}
 
-              <div className="flex justify-end">
+            {/* ── Magic PIN mode ────────────────────────────────── */}
+            {mode === 'pin' && !pinSent && (
+              <form onSubmit={handleSendPin} className="space-y-4" noValidate>
+                <p className="text-sm text-gray-600">
+                  Enter your email and we&apos;ll send a <strong>6-digit PIN</strong> for instant
+                  access — no password needed.
+                </p>
+                <div>
+                  <label htmlFor="pin-email" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    id="pin-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={pinEmail}
+                    onChange={(e) => setPinEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={inputClass}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Sending PIN…' : 'Send Me a 6-Digit PIN'}
+                </button>
+              </form>
+            )}
+
+            {mode === 'pin' && pinSent && (
+              <form onSubmit={handleVerifyPin} className="space-y-4" noValidate>
+                <p className="text-sm text-gray-600">
+                  Check your inbox for a 6-digit PIN sent to{' '}
+                  <strong>{pinEmail}</strong>. Enter it below.
+                </p>
+                <div>
+                  <label htmlFor="pin-code" className="block text-sm font-semibold text-gray-700 mb-1">
+                    6-Digit PIN
+                  </label>
+                  <input
+                    id="pin-code"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    autoComplete="one-time-code"
+                    required
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    className={`${inputClass} tracking-[0.5em] text-center text-xl font-bold`}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading || pin.length !== 6}
+                  className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Verifying…' : 'Verify PIN & Sign In'}
+                </button>
                 <button
                   type="button"
-                  onClick={() => { setUseMagicLink(!useMagicLink); setError(''); }}
-                  className="text-xs font-medium text-primary hover:underline"
+                  onClick={() => { setPinSent(false); setPin(''); setError(''); setSuccess(''); }}
+                  className="w-full text-sm text-primary hover:underline"
                 >
-                  {useMagicLink ? 'Use password instead →' : '← Use magic link instead'}
+                  ← Resend PIN to a different email
+                </button>
+              </form>
+            )}
+
+            {/* ── Google mode ───────────────────────────────────── */}
+            {mode === 'google' && (
+              <div className="space-y-4">
+                <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
+                  <p className="font-semibold mb-1">💡 Recommendation</p>
+                  {ADVISORY_TEXT}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  disabled={googleLoading}
+                  className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {GOOGLE_ICON}
+                  {googleLoading ? 'Redirecting to Google…' : 'Continue with Google'}
                 </button>
               </div>
+            )}
 
-              <button
-                type="submit"
-                disabled={loading || googleLoading}
-                className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            {/* ── Footer ────────────────────────────────────────── */}
+            <p className="text-center text-sm text-gray-600 pt-2">
+              Don&apos;t have an account?{' '}
+              <Link
+                href={nextPath !== '/dashboard' ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'}
+                className="font-semibold text-primary hover:underline"
               >
-                {loading
-                  ? useMagicLink ? 'Sending Link…' : 'Signing In…'
-                  : useMagicLink ? 'Send Me a Login Link' : 'Sign In with Password'}
-              </button>
-
-              <p className="text-center text-sm text-gray-600">
-                Don&apos;t have an account?{' '}
-                <Link
-                  href={nextPath !== '/dashboard' ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'}
-                  className="font-semibold text-primary hover:underline"
-                >
-                  Register now
-                </Link>
-              </p>
-            </form>
+                Register now
+              </Link>
+            </p>
 
             <div className="bg-blue-50 rounded-lg px-4 py-3">
               <p className="text-xs text-blue-800">

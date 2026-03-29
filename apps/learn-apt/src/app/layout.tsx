@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { UserProvider } from '@iiskills/hooks';
 import { AccessProvider } from '@iiskills/access';
-import { Navbar } from '@iiskills/ui';
+import { Navbar, Footer } from '@iiskills/ui';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -27,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AccessProvider>
             <Navbar />
             {children}
+            <Footer appId="learn-apt" />
           </AccessProvider>
         </UserProvider>
       </body>

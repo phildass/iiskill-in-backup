@@ -5,6 +5,9 @@ import { useUser } from '@iiskills/hooks';
 
 const MAIN = 'https://iiskills.in';
 
+export const MARQUEE_TEXT =
+  '🚧 TEST SITE — FOR DEVELOPMENT AND TESTING ONLY. DO NOT MAKE ANY PAYMENTS. DATA IS RAW AND NOT GUARANTEED TO BE VERIFIED. 🚧';
+
 interface NavLink {
   label: string;
   href: string;
@@ -82,6 +85,26 @@ export default function Navbar() {
   };
 
   return (
+    <>
+      {/* ── Global TEST SITE warning banner ──────────────────── */}
+      <div
+        className="w-full bg-red-700 text-white sticky top-0 z-[60] overflow-hidden py-1.5"
+        role="banner"
+        aria-label="Test site warning"
+      >
+        <style>{`@keyframes iiskills-marquee{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}`}</style>
+        <p
+          style={{
+            display: 'inline-block',
+            whiteSpace: 'nowrap',
+            fontWeight: 'bold',
+            fontSize: '0.78rem',
+            animation: 'iiskills-marquee 35s linear infinite',
+          }}
+        >
+          {MARQUEE_TEXT}
+        </p>
+      </div>
     <nav
       className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm"
       aria-label="Main navigation"
@@ -136,13 +159,13 @@ export default function Navbar() {
                   </span>
                 )}
 
-                {/* User email */}
+                {/* User name/email — shown when logged in */}
                 <span
-                  className="text-xs text-gray-500 border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
-                  title={user.email}
-                  aria-label={`Signed in as ${user.email}`}
+                  className="text-xs text-gray-700 font-semibold border border-gray-200 rounded-full px-3 py-1 bg-gray-50 hidden lg:inline-block truncate max-w-[200px]"
+                  title={user.name ? `${user.name} (${user.email})` : user.email}
+                  aria-label={`Signed in as ${user.name ?? user.email}`}
                 >
-                  {user.email}
+                  👤 {user.name ?? user.email}
                 </span>
 
                 {/* Sign out */}
@@ -232,8 +255,8 @@ export default function Navbar() {
                       </span>
                     )}
                   </div>
-                  <div className="px-4 py-1 text-xs text-gray-400 truncate" aria-label={`Signed in as ${user.email}`}>
-                    Signed in as {user.email}
+                  <div className="px-4 py-1 text-xs text-gray-600 font-semibold truncate" aria-label={`Signed in as ${user.name ?? user.email}`}>
+                    👤 {user.name ?? user.email}
                   </div>
                   <a
                     href={`${MAIN}/api/auth/logout`}
@@ -249,6 +272,7 @@ export default function Navbar() {
         </div>
       )}
     </nav>
+    </>
   );
 }
 

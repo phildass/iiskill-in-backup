@@ -37,7 +37,10 @@ export default function UserRow() {
         {/* Identity */}
         <span className="text-sm text-gray-600">
           Signed in as{' '}
-          <strong className="text-gray-900 font-semibold">{user.email}</strong>
+          <strong className="text-gray-900 font-semibold">{user.name ?? user.email}</strong>
+          {user.name && (
+            <span className="ml-1 text-gray-400 text-xs">({user.email})</span>
+          )}
           {isAdmin && (
             <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
               ADMIN

@@ -5,30 +5,6 @@ import Hero from './HeroManager';
 import Footer from './Footer';
 import AppLinksBar from './AppLinksBar';
 
-const LEVELS = [
-  {
-    id: 'basic',
-    label: 'Basic',
-    emoji: '🟢',
-    description: 'Build fundamental understanding from scratch',
-    color: 'bg-green-600 hover:bg-green-700',
-  },
-  {
-    id: 'intermediate',
-    label: 'Intermediate',
-    emoji: '🔵',
-    description: 'Apply concepts to real-world scenarios',
-    color: 'bg-blue-600 hover:bg-blue-700',
-  },
-  {
-    id: 'advanced',
-    label: 'Advanced',
-    emoji: '🟣',
-    description: 'Master-level expertise and certification',
-    color: 'bg-purple-600 hover:bg-purple-700',
-  },
-];
-
 export interface FeatureItem {
   emoji: string;
   title: string;
@@ -73,14 +49,6 @@ export default function TriLevelLandingPage({
 }: TriLevelLandingPageProps) {
   const isPaid = !isFree;
 
-  const handleLevelClick = (level: (typeof LEVELS)[number]) => {
-    if (level.id === 'basic') {
-      window.location.href = '/modules/1/lesson/1';
-      return;
-    }
-    window.location.href = `/curriculum?level=${level.id}`;
-  };
-
   const sampleLessonUrl = sampleUrl ?? `/modules/${sampleModuleId}/lesson/${sampleLessonId}`;
 
   return (
@@ -120,17 +88,6 @@ export default function TriLevelLandingPage({
       {/* ── Free / Paid + CTA ───────────────────────────────── */}
       <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-10 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="flex justify-center mb-4">
-            {isFree ? (
-              <span className="inline-flex items-center gap-2 bg-green-400 text-green-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
-                ✨ FREE Course
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-5 py-2 rounded-full text-lg shadow-lg">
-                💎 PAID App
-              </span>
-            )}
-          </div>
           <p className="text-lg mb-6 opacity-90">
             {isFree
               ? 'Completely free — start learning today, no payment required.'
@@ -165,37 +122,8 @@ export default function TriLevelLandingPage({
         </div>
       </section>
 
-      {/* ── Level Selection (FREE apps only) / PAID CTA ────────── */}
-      {isFree ? (
-        <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
-                Choose Your Level
-              </h2>
-              <p className="text-lg text-gray-600">
-                Choose your starting point. We recommend starting at Basic to stay
-                certificate-eligible.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-6">
-              {LEVELS.map((level) => (
-                <button
-                  key={level.id}
-                  onClick={() => handleLevelClick(level)}
-                  className={`${level.color} text-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col items-center text-center focus:outline-none focus:ring-4 focus:ring-blue-300`}
-                >
-                  <span className="text-5xl mb-3">{level.emoji}</span>
-                  <h3 className="text-2xl font-bold mb-2">{level.label}</h3>
-                  <p className="text-sm opacity-90">{level.description}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : (
-        /* ── PAID app: direct access CTA (no level picker) ──── */
+      {/* ── PAID app: direct access CTA (no level picker) ────── */}
+      {!isFree && (
         <section className="py-16 px-4 bg-gradient-to-b from-white to-gray-50">
           <div className="max-w-2xl mx-auto text-center">
             <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-8 shadow-md">

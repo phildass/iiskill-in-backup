@@ -8,8 +8,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
  * - STUDENT: access controlled by entitledCourses list.
  */
 export type AppUser =
-  | { role: 'ADMIN'; unrestricted: true; bypassPaywall: true; email: string }
-  | { role: 'STUDENT'; entitledCourses: string[]; email: string };
+  | { role: 'ADMIN'; unrestricted: true; bypassPaywall: true; email: string; name?: string }
+  | { role: 'STUDENT'; entitledCourses: string[]; email: string; name?: string };
 
 export interface UserContextValue {
   user: AppUser | null;

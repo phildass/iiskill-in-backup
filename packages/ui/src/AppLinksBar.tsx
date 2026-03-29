@@ -95,22 +95,9 @@ export default function AppLinksBar({
     return () => clearInterval(id);
   }, [graceExpiry]);
 
-  const badge = isPaid ? (
-    <span className="inline-flex items-center gap-1.5 bg-yellow-400 text-yellow-900 font-bold px-3 py-1 rounded-full text-xs shadow-sm">
-      💎 PAID App
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 bg-green-400 text-green-900 font-bold px-3 py-1 rounded-full text-xs shadow-sm">
-      ✨ FREE
-    </span>
-  );
-
   return (
     <div className="w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm z-40">
       <div className="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
-        {/* Badge */}
-        {badge}
-
         {/* Curriculum — smooth-scroll to the #curriculum anchor on this page */}
         <a
           href="#curriculum"
