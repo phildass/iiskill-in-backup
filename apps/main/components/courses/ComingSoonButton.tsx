@@ -64,7 +64,7 @@ export default function ComingSoonButton({ courseId }: Props) {
           : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200'
       }`}
     >
-      {hasVoted ? '🚀 Interest Logged!' : 'Vote for this Course'}
+      {hasVoted ? '🚀 Interest Logged!' : '🗳️ Vote for this Course'}
     </button>
   );
 }

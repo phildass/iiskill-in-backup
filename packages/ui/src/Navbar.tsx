@@ -3,10 +3,6 @@
 import { useState } from 'react';
 import { useUser } from '@iiskills/hooks';
 
-/** The exact text shown in the top marquee banner across all iiskills apps. */
-export const MARQUEE_TEXT =
-  '🚧 TEST SITE — For development and testing only. Do not make any payments. Data is raw and not guaranteed to be verified. 🚧';
-
 const MAIN = 'https://iiskills.in';
 
 interface NavLink {
@@ -85,37 +81,11 @@ export default function Navbar() {
     return `block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-150`;
   };
 
-  const marqueeText = MARQUEE_TEXT;
-
   return (
     <nav
       className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm"
       aria-label="Main navigation"
     >
-      {/* ── Test Site Marquee ──────────────────────────────── */}
-      <div
-        className="w-full overflow-hidden bg-yellow-400 py-1.5"
-        role="status"
-        aria-live="polite"
-        aria-label="Test site notice"
-      >
-        <div className="flex motion-safe:animate-marquee whitespace-nowrap">
-          <span className="flex shrink-0">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <span key={i} className="mx-10 text-black font-bold text-sm uppercase tracking-wide">
-                {marqueeText}
-              </span>
-            ))}
-          </span>
-          <span className="flex shrink-0" aria-hidden="true">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <span key={i} className="mx-10 text-black font-bold text-sm uppercase tracking-wide">
-                {marqueeText}
-              </span>
-            ))}
-          </span>
-        </div>
-      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
